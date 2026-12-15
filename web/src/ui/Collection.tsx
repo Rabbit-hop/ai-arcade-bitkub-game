@@ -1,4 +1,4 @@
-// Screen 12 · คลังปลา (design: L12_Inventory.dc.html)
+// Screen 12 · My fish (design: L12_Inventory.dc.html)
 import { useCallback, useEffect, useState } from 'react'
 import type { FishItem } from '../../../shared/web3-interface'
 import { formatWeight, shortAddr, tierStyle } from '../game/fish'
@@ -30,7 +30,7 @@ export default function Collection({ address, load, onHome, onTransfer }: Props)
       const list = (await load(address)).slice().sort((a, b) => (BigInt(b.tokenId) > BigInt(a.tokenId) ? 1 : -1))
       setFish(list)
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'โหลดคลังปลาไม่ได้')
+      setErr(e instanceof Error ? e.message : 'Could not load your fish')
       setFish((f) => f ?? [])
     }
   }, [address, load])
@@ -49,14 +49,14 @@ export default function Collection({ address, load, onHome, onTransfer }: Props)
     <>
       <Backdrop />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onHome}>◀ หน้าแรก</button>
-        <h1 className="h">คลังปลา</h1>
-        <span className="chip" style={{ cursor: 'default' }}>{shortAddr(address)} · ปลา {fish?.length ?? '…'}</span>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onHome}>◀ Home</button>
+        <h1 className="h">My fish</h1>
+        <span className="chip" style={{ cursor: 'default' }}>{shortAddr(address)} · Fish {fish?.length ?? '…'}</span>
       </div>
 
       <div className="a" style={{ left: 16, top: 62, width: 520, maxHeight: 270, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 8, alignContent: 'start' }}>
-        {fish === null && <div className="tm" style={{ gridColumn: '1/-1' }}>กำลังโหลดคลังปลา...</div>}
-        {fish?.length === 0 && <div className="c" style={{ gridColumn: '1/-1' }}>ยังไม่มีปลา ไปแข่งสักรอบแล้วกลับมารับปลา</div>}
+        {fish === null && <div className="tm" style={{ gridColumn: '1/-1' }}>Loading your fish...</div>}
+        {fish?.length === 0 && <div className="c" style={{ gridColumn: '1/-1' }}>No fish yet. Play a round, then come back to claim.</div>}
         {fish?.map((f) => (
           <button key={f.tokenId} className="c col" onClick={() => { sfx.click(); setSel(f.tokenId) }}
             style={{ padding: '4px 6px', gap: 2, alignItems: 'center', cursor: 'pointer', font: 'inherit', outline: f.tokenId === cur?.tokenId ? '4px solid #e0694f' : undefined }}>
@@ -68,7 +68,7 @@ export default function Collection({ address, load, onHome, onTransfer }: Props)
       </div>
 
       <div className="a row" style={{ left: 16, bottom: 14, gap: 8 }}>
-        <button className="chip" style={{ minHeight: 44 }} disabled={cool > 0} onClick={() => { sfx.click(); void refresh() }}>{cool > 0 ? `รีเฟรช (${cool})` : 'รีเฟรช'}</button>
+        <button className="chip" style={{ minHeight: 44 }} disabled={cool > 0} onClick={() => { sfx.click(); void refresh() }}>{cool > 0 ? `Refresh (${cool})` : 'Refresh'}</button>
         {err && <span role="alert" style={{ color: '#ffb4a2', fontSize: 14 }}>{err}</span>}
       </div>
 
@@ -78,12 +78,12 @@ export default function Collection({ address, load, onHome, onTransfer }: Props)
             <span className="tag" style={{ background: st.color }}>{st.name}</span>
             <div style={{ background: '#10262b', border: '2px solid #3a2216', padding: '6px 14px' }}><FishSprite tier={cur.tier} w={130} /></div>
             <b style={{ fontSize: 20 }}>{formatWeight(cur.weightGrams)} · #{String(cur.tokenId).padStart(4, '0')}</b>
-            <div className="t">โอกาสได้ {st.chance}% ต่อการสุ่ม</div>
+            <div className="t">Chance {st.chance}% per roll</div>
             <div style={{ flex: 1 }} />
-            <button className="b" style={{ width: '100%', minHeight: 48 }} onClick={() => { sfx.click(); onTransfer(cur) }}>โอนให้เพื่อน</button>
-            <a className="b m" href={explorerAddressUrl(address)} target="_blank" rel="noreferrer" style={{ width: '100%', minHeight: 44, fontSize: 15 }}>ดูบน KubScan ↗</a>
+            <button className="b" style={{ width: '100%', minHeight: 48 }} onClick={() => { sfx.click(); onTransfer(cur) }}>Send to a friend</button>
+            <a className="b m" href={explorerAddressUrl(address)} target="_blank" rel="noreferrer" style={{ width: '100%', minHeight: 44, fontSize: 15 }}>View on KubScan ↗</a>
           </>
-        ) : <div className="t" style={{ margin: 'auto' }}>{fish === null ? 'กำลังโหลด...' : 'เลือกปลาเพื่อดูรายละเอียด'}</div>}
+        ) : <div className="t" style={{ margin: 'auto' }}>{fish === null ? 'Loading...' : 'Select a fish to see details'}</div>}
       </div>
     </>
   )

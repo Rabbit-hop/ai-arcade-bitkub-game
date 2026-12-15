@@ -2,7 +2,7 @@
 const NAME = 'kubcast.name'
 const LAST = 'kubcast.lastRoom'
 
-export const playerName = () => localStorage.getItem(NAME) ?? 'ผู้เล่น'
+export const playerName = () => localStorage.getItem(NAME) ?? 'Player'
 export const setPlayerName = (n: string) => localStorage.setItem(NAME, n.slice(0, 12))
 
 export interface Mate { address: string; name: string }

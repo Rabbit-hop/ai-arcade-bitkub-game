@@ -7,7 +7,7 @@ const SAMPLE_G = [120, 410, 1820, 5240, 90000]
 export default function Gallery() {
   return (
     <>
-      <h1 className="h a" style={{ left: 24, top: 14 }}>ปลา 5 ระดับ</h1>
+      <h1 className="h a" style={{ left: 24, top: 14 }}>5 fish tiers</h1>
       <div className="a row" style={{ left: 16, right: 16, top: 64, gap: 8, alignItems: 'stretch' }}>
         {TIERS.map((t, i) => (
           <div key={t.name} className="c col" style={{ flex: 1, alignItems: 'center', justifyContent: 'space-between', height: 250, padding: 8 }}>

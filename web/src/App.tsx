@@ -55,6 +55,7 @@ export default function App() {
   return (
     <>
       <Stage>
+       <div key={s.name} className="a fade" style={{ left: 0, top: 0, width: 844, height: 390 }}>
         {s.name === 'home' && (
           <Home address={game.address} onSolo={(code) => go({ name: 'play', code })} onRoom={() => go({ name: 'room' })} onWallet={(thenSolo) => go({ name: 'wallet', back: { name: 'home', autoSolo: thenSolo } })} autoSolo={s.autoSolo} onCollection={() => go({ name: 'collection' })} />
         )}
@@ -79,6 +80,7 @@ export default function App() {
         {s.name === 'collection' && <Collection address={addr} load={game.fish.loadFish} onHome={home} onTransfer={(fish) => go({ name: 'transfer', fish })} />}
         {s.name === 'transfer' && <Transfer fish={s.fish} game={game} onBack={() => go({ name: 'collection' })} onDone={() => go({ name: 'collection' })} />}
         {s.name === 'states' && <States game={game} onBack={home} onWallet={toWallet({ name: 'home' })} onHome={home} />}
+       </div>
       </Stage>
       <RotateGuard />
     </>

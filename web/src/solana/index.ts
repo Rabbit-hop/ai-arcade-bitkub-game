@@ -77,10 +77,10 @@ export function useSolana(): SolanaWallet {
         return
       }
       const p = findProvider()
-      if (!p) throw new Error('ไม่พบ Wallet Solana ติดตั้ง Phantom หรือ Solflare ก่อน')
+      if (!p) throw new Error('No Solana wallet found. Install Phantom or Solflare first.')
       const r = await p.connect()
       const pk = (r && 'publicKey' in r ? r.publicKey : p.publicKey)?.toString()
-      if (!pk) throw new Error('เชื่อม Solana ไม่สำเร็จ')
+      if (!pk) throw new Error('Could not connect to Solana')
       setAddress(pk)
     } catch (e) {
       setError(friendly(e))
@@ -109,13 +109,13 @@ export function useSolana(): SolanaWallet {
         return { signature, url: explorerUrl(signature), memo, mock: true }
       }
       const p = findProvider()
-      if (!p) throw new Error('ไม่พบ Wallet Solana ติดตั้ง Phantom หรือ Solflare ก่อน')
+      if (!p) throw new Error('No Solana wallet found. Install Phantom or Solflare first.')
       let pk = p.publicKey?.toString()
       if (!pk) {
         const r = await p.connect()
         pk = (r && 'publicKey' in r ? r.publicKey : p.publicKey)?.toString()
       }
-      if (!pk) throw new Error('เชื่อม Solana ไม่สำเร็จ')
+      if (!pk) throw new Error('Could not connect to Solana')
       setAddress(pk)
       const web3 = await import('@solana/web3.js')
       const conn = new web3.Connection(web3.clusterApiUrl(CLUSTER), 'confirmed')
@@ -144,8 +144,8 @@ export function useSolana(): SolanaWallet {
 function friendly(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
   const code = (e as { code?: number } | null)?.code
-  if (code === 4001 || /reject|denied|cancel/i.test(m)) return 'คุณกดยกเลิกใน Wallet Solana ไม่เป็นไร ลองใหม่ได้'
-  if (/insufficient|0x1|debit an account|no record of a prior credit/i.test(m)) return `SOL ใน ${CLUSTER} ไม่พอ ขอฟรีที่ faucet.solana.com`
-  if (/Wallet Solana|เชื่อม Solana/.test(m)) return m
-  return `Solana ทำรายการไม่สำเร็จ: ${m.slice(0, 100)}`
+  if (code === 4001 || /reject|denied|cancel/i.test(m)) return 'You cancelled in your Solana wallet. No problem, you can try again.'
+  if (/insufficient|0x1|debit an account|no record of a prior credit/i.test(m)) return `Not enough SOL on ${CLUSTER}. Get free SOL at faucet.solana.com`
+  if (/Solana wallet|connect to Solana/.test(m)) return m
+  return `Solana transaction failed: ${m.slice(0, 100)}`
 }

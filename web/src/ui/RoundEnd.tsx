@@ -1,4 +1,4 @@
-// Screen 09 · จบรอบ (design: L09_RoundEnd.dc.html)
+// Screen 09 · Round end (design: L09_RoundEnd.dc.html)
 import { useEffect, useState } from 'react'
 import { useRoom } from '../game/useRoom'
 import { sfx } from '../game/audio'
@@ -38,47 +38,47 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
     <>
       <Backdrop />
       <div className="a col" style={{ left: 16, top: 12, width: 440, gap: 8 }}>
-        <div className="tm">{solo ? 'จบรอบ' : 'จบรอบ · ผู้ชนะ'}</div>
+        <div className="tm">{solo ? 'Round over' : 'Round over · Winner'}</div>
         <h1 style={{ margin: 0, fontSize: 46, lineHeight: 1, color: '#f2c14e', textShadow: '0 4px 0 #3a2216', fontWeight: 600 }}>
-          {!room ? '...' : solo ? (mine > 0 ? 'เก่งมาก!' : 'จบรอบ') : iWon ? 'YOU WIN!' : winner ? `${name(winner.address, winner.name)} ชนะ` : 'จบรอบ'}
+          {!room ? '...' : solo ? (mine > 0 ? 'Great job!' : 'Round over') : iWon ? 'YOU WIN!' : winner ? `${name(winner.address, winner.name)} wins` : 'Round over'}
         </h1>
         {players.slice(0, 4).map((p, i) => (
           <div key={p.address} className="c row" style={{ padding: '4px 12px', minHeight: i === 0 ? 52 : 44, background: i === 0 ? '#f2c14e' : '#f3e6c8' }}>
             <b style={{ fontSize: 22, width: 24 }}>{i + 1}</b>
             <b style={{ flex: 1, fontSize: 19 }}>{name(p.address, p.name)}</b>
-            <b style={{ fontSize: 22 }}>{p.catches} ตัว</b>
+            <b style={{ fontSize: 22 }}>{p.catches} fish</b>
           </div>
         ))}
-        {!settled && <div role="status" style={{ color: '#f2c14e' }}>{error ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่...' : 'กำลังรอเซิร์ฟเวอร์สรุปผล...'}</div>}
-        {!solo && <div className="tm">เสมอกัน: ใครตกปลาตัวสุดท้ายก่อนชนะ</div>}
+        {!settled && <div role="status" style={{ color: '#f2c14e' }}>{error ? 'Cannot reach the server. Retrying...' : 'Waiting for the server to finalize...'}</div>}
+        {!solo && <div className="tm">Tie-break: whoever caught their last fish first wins</div>}
       </div>
 
       <div className="a col" style={{ left: 16, bottom: 12, width: 440, gap: 4 }}>
         {proof ? (
           <a className="chip" href={proof.url} target="_blank" rel="noreferrer" style={{ minHeight: 40, background: '#8fcf6a', color: '#2b1810', borderColor: '#3a2216' }}>
-            ✓ บันทึกบน Solana {CLUSTER}{proof.mock ? ' (จำลอง)' : ''} · {shortAddr(proof.signature)} ↗
+            ✓ Recorded on Solana {CLUSTER}{proof.mock ? ' (mock)' : ''} · {shortAddr(proof.signature)} ↗
           </a>
         ) : (
           <button className="chip" style={{ minHeight: 40, justifyContent: 'center' }} disabled={sol.busy || !room} onClick={writeProof}>
-            {sol.busy ? 'รอยืนยันใน Wallet Solana...' : `บันทึกผลรอบบน Solana (${CLUSTER})`}
+            {sol.busy ? 'Confirm in your Solana wallet...' : `Record round on Solana (${CLUSTER})`}
           </button>
         )}
         {sol.error && <div role="alert" style={{ color: '#ffb4a2', fontSize: 12 }}>{sol.error}</div>}
       </div>
       <div className="a c col" style={{ left: 480, top: 12, width: 348, height: 360, gap: 8 }}>
-        <b style={{ fontSize: 20 }}>ปลาของคุณ</b>
+        <b style={{ fontSize: 20 }}>Your fish</b>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 }}>
           {Array.from({ length: Math.min(mine, 6) }, (_, i) => (
             <div key={i} style={{ background: '#10262b', border: '2px solid #3a2216', padding: '2px 0', display: 'flex', justifyContent: 'center' }}><MysteryFish w={80} /></div>
           ))}
         </div>
-        {mine > 6 && <div className="t">+ อีก {mine - 6} ตัว</div>}
-        <div className="t">{mine > 0 ? `${mine} ตัว ยังเป็นปลาปริศนา กดรับปลาเพื่อสุ่มชนิดและน้ำหนักบนเชน` : 'รอบนี้ไม่ได้ปลา ไม่มีอะไรให้รับ ลองแข่งอีกรอบ'}</div>
+        {mine > 6 && <div className="t">+ {mine - 6} more</div>}
+        <div className="t">{mine > 0 ? `${mine} still mystery fish. Claim them to roll species and weight on-chain.` : 'No fish this round, nothing to claim. Try another round.'}</div>
         <div style={{ flex: 1 }} />
         <button className="b g" disabled={mine < 1 || !settled} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
-          {!settled ? 'รอสรุปผล...' : mine > 0 ? 'รับปลา · 1 ธุรกรรม' : 'ไม่มีปลาให้รับ'}
+          {!settled ? 'Waiting for results...' : mine > 0 ? 'Claim fish · 1 transaction' : 'No fish to claim'}
         </button>
-        <button className="b m" style={{ minHeight: 44, fontSize: 15 }} onClick={() => { sfx.click(); onAgain() }}>แข่งอีกรอบ</button>
+        <button className="b m" style={{ minHeight: 44, fontSize: 15 }} onClick={() => { sfx.click(); onAgain() }}>Play again</button>
       </div>
     </>
   )

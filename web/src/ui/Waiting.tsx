@@ -1,4 +1,4 @@
-// Screen 04 · ห้องรอ (design: L04_Waiting.dc.html)
+// Screen 04 · Waiting room (design: L04_Waiting.dc.html)
 import { useEffect, useState } from 'react'
 import { startRoom } from '../lib/api'
 import { useRoom } from '../game/useRoom'
@@ -51,7 +51,7 @@ export default function Waiting({ code, address, size, onLeave, onStarted }: Pro
     try {
       await startRoom({ code, player: me })
     } catch (e) {
-      setStartErr(e instanceof Error ? e.message : 'เริ่มไม่ได้')
+      setStartErr(e instanceof Error ? e.message : 'Could not start')
       setStarting(false)
     }
   }
@@ -60,36 +60,36 @@ export default function Waiting({ code, address, size, onLeave, onStarted }: Pro
     <>
       <RoomScene />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onLeave}>◀ ออกจากห้อง</button>
-        <span className="chip" style={{ cursor: 'default' }}>{error ? 'เชื่อมต่อใหม่... ✕' : 'อัปเดตทุก ~1.5 วิ ✓'}</span>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onLeave}>◀ Leave room</button>
+        <span className="chip" style={{ cursor: 'default' }}>{error ? 'Reconnecting... ✕' : 'Updates every ~1.5 s ✓'}</span>
       </div>
 
       <div className="a col" style={{ left: 16, top: 62, width: 380, gap: 8 }}>
-        <div className="tm">รหัสห้อง</div>
+        <div className="tm">Room code</div>
         <div style={{ fontSize: 76, lineHeight: 1, fontWeight: 600, color: '#f2c14e', letterSpacing: 6, textShadow: '0 5px 0 #3a2216' }}>{code}</div>
         <div className="c row" style={{ padding: '6px 12px' }}>
           <span className="t" style={{ flex: 1 }}>{link}</span>
-          <button className="chip" style={{ background: '#f2c14e', color: '#2b1810', borderColor: '#3a2216', minHeight: 36 }} onClick={copy}>{copied ? 'คัดลอกแล้ว ✓' : 'คัดลอก'}</button>
+          <button className="chip" style={{ background: '#f2c14e', color: '#2b1810', borderColor: '#3a2216', minHeight: 36 }} onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
         </div>
-        <div className="tm">ส่งรหัสหรือลิงก์ให้เพื่อน แล้วรอให้ครบ {size} คน</div>
+        <div className="tm">Send the code or link to friends and wait for {size} players</div>
       </div>
 
       <div className="a col" style={{ left: 420, top: 62, width: 408, gap: 8 }}>
-        <div className="tm">ผู้เล่น {players.length} / {size}</div>
+        <div className="tm">Players {players.length} / {size}</div>
         {Array.from({ length: Math.min(MAX_PLAYERS, Math.max(size, players.length)) }, (_, i) => {
           const p = players[i]
           return p ? (
             <div key={p.address} className="c row" style={{ padding: '4px 12px', minHeight: 46 }}>
               <span className="ic" style={{ width: 28, height: 28, background: COLORS[i % COLORS.length] }} />
               <b style={{ flex: 1, fontSize: 18 }}>
-                {p.address === me ? 'YOU' : p.name}{p.address === room?.host ? ' (เจ้าของห้อง)' : ''}
+                {p.address === me ? 'YOU' : p.name}{p.address === room?.host ? ' (host)' : ''}
               </b>
-              <span className="tag">พร้อม</span>
+              <span className="tag">Ready</span>
             </div>
           ) : (
             <div key={`empty${i}`} className="c row" style={{ padding: '4px 12px', minHeight: 46, borderStyle: 'dashed', boxShadow: 'none' }}>
               <span className="ic" style={{ width: 28, height: 28, background: '#f4dcb4' }} />
-              <span className="t" style={{ flex: 1 }}>ว่าง</span>
+              <span className="t" style={{ flex: 1 }}>Open</span>
             </div>
           )
         })}
@@ -98,8 +98,8 @@ export default function Waiting({ code, address, size, onLeave, onStarted }: Pro
       <div className="a" style={{ left: 16, right: 16, bottom: 14 }}>
         {startErr && <div role="alert" style={{ color: '#ffb4a2', fontSize: 14, textAlign: 'center', marginBottom: 4 }}>{startErr}</div>}
         {isHost
-          ? <button className="b" style={{ minHeight: 56, fontSize: 22, width: '100%' }} disabled={starting || !room || players.length < 2} onClick={start}>{starting ? 'กำลังเริ่ม...' : players.length < 2 ? 'รอเพื่อนเข้าห้องก่อน' : players.length < size ? `เริ่มเลย (${players.length}/${size} คน)` : 'เริ่มแข่ง 3 นาที'}</button>
-          : <div className="b m" style={{ minHeight: 56, fontSize: 20, cursor: 'default' }}>รอเจ้าของห้องกดเริ่ม...</div>}
+          ? <button className="b" style={{ minHeight: 56, fontSize: 22, width: '100%' }} disabled={starting || !room || players.length < 2} onClick={start}>{starting ? 'Starting...' : players.length < 2 ? 'Waiting for a friend to join' : players.length < size ? `Start now (${players.length}/${size} players)` : 'Start the 3-minute match'}</button>
+          : <div className="b m" style={{ minHeight: 56, fontSize: 20, cursor: 'default' }}>Waiting for the host to start...</div>}
       </div>
     </>
   )

@@ -89,8 +89,8 @@ const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms))
 const rand = (n: number) => Math.floor(Math.random() * n)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const BOTS = [
-  { address: '0x00000000000000000000000000000000000b0001', name: 'ปลาทอง (bot)', rate: 0.045 },
-  { address: '0x00000000000000000000000000000000000b0002', name: 'น้องฉลาม (bot)', rate: 0.03 },
+  { address: '0x00000000000000000000000000000000000b0001', name: 'Goldfish (bot)', rate: 0.045 },
+  { address: '0x00000000000000000000000000000000000b0002', name: 'Little Shark (bot)', rate: 0.03 },
 ]
 
 function fail(msg: string, status = 400): never {
@@ -98,7 +98,7 @@ function fail(msg: string, status = 400): never {
 }
 function getRoom(code: string): MockRoom {
   const r = rooms.get(code)
-  if (!r) fail('ไม่พบห้อง', 404)
+  if (!r) fail('Room not found', 404)
   return r
 }
 function startNow(room: MockRoom) {
@@ -152,7 +152,7 @@ const mock = {
     while (rooms.has(code))
     const room: MockRoom = {
       code, status: 'lobby', host: req.player,
-      players: [{ address: req.player, name: req.name || 'ฉัน', catches: 0 }],
+      players: [{ address: req.player, name: req.name || 'Me', catches: 0 }],
     }
     if (!req.solo) {
       // two fake friends so the lobby and ranking look alive
@@ -164,15 +164,15 @@ const mock = {
   async joinRoom(req: JoinRoomReq): Promise<void> {
     await delay()
     const room = getRoom(req.code)
-    if (room.status !== 'lobby') fail('ห้องเริ่มเล่นแล้ว')
+    if (room.status !== 'lobby') fail('The room has already started')
     if (room.players.some((p) => p.address === req.player)) return
-    if (room.players.length >= MAX_PLAYERS) fail('ห้องเต็ม')
-    room.players.push({ address: req.player, name: req.name || 'ผู้เล่น', catches: 0 })
+    if (room.players.length >= MAX_PLAYERS) fail('The room is full')
+    room.players.push({ address: req.player, name: req.name || 'Player', catches: 0 })
   },
   async startRoom(req: StartRoomReq): Promise<void> {
     await delay()
     const room = getRoom(req.code)
-    if (room.host !== req.player) fail('เฉพาะเจ้าของห้องเท่านั้น', 403)
+    if (room.host !== req.player) fail('Only the host can do that', 403)
     if (room.status === 'lobby') startNow(room)
   },
   async getRoomState(code: string): Promise<RoomState> {
@@ -189,7 +189,7 @@ const mock = {
     await delay()
     const room = getRoom(req.roomCode)
     tick(room)
-    if (room.status !== 'playing') fail('รอบนี้จบแล้ว')
+    if (room.status !== 'playing') fail('This round is over')
     const p = makePuzzle()
     const token = crypto.randomUUID()
     puzzles.set(token, { answerIndex: p.answerIndex, issuedAt: Date.now(), roomCode: req.roomCode, player: req.player })
@@ -198,12 +198,12 @@ const mock = {
   async answerPuzzle(req: AnswerReq): Promise<AnswerRes> {
     await delay()
     const pz = puzzles.get(req.token)
-    if (!pz) fail('puzzle หมดอายุหรือถูกใช้แล้ว')
+    if (!pz) fail('This puzzle expired or was already used')
     puzzles.delete(req.token) // single use, like the real server
     const room = getRoom(req.roomCode)
     tick(room)
     const me = room.players.find((p) => p.address === req.player)
-    if (!me) fail('ไม่ได้อยู่ในห้องนี้', 403)
+    if (!me) fail('You are not in this room', 403)
     const correct = req.choice === pz.answerIndex
     const inTime = Date.now() - pz.issuedAt <= PUZZLE_TIME_MS + 1500
     const caught = correct && inTime && room.status === 'playing' && me.catches < MAX_CATCHES
@@ -217,9 +217,9 @@ const mock = {
     await delay()
     const room = getRoom(req.roomCode)
     tick(room)
-    if (room.status !== 'finished') fail('รอบยังไม่จบ')
+    if (room.status !== 'finished') fail('The round is not over yet')
     const me = room.players.find((p) => p.address === req.player)
-    if (!me || me.catches < 1) fail('ไม่มีปลาให้รับ')
+    if (!me || me.catches < 1) fail('No fish to claim')
     return {
       count: me.catches, nonce: String(Date.now()),
       expiry: Math.floor(Date.now() / 1000) + 600, sig: '0x' + '00'.repeat(65),

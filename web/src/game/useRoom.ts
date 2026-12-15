@@ -45,7 +45,7 @@ export function useRoom(code: string | null): UseRoom {
       } catch (e) {
         if (stop) return
         failures += 1
-        setError(e instanceof Error ? e.message : 'เชื่อมต่อไม่ได้')
+        setError(e instanceof Error ? e.message : 'Could not connect')
       }
       const wait = failures ? Math.min(MAX_BACKOFF_MS, ROOM_POLL_MS * 2 ** failures) : ROOM_POLL_MS
       timer = setTimeout(loop, wait)

@@ -18,3 +18,25 @@
 .ic{width:34px;height:34px;border:3px solid #3a2216;flex:none}
 .codebox{width:46px;height:52px;border:3px solid #3a2216;background:#f4dcb4;text-align:center;line-height:46px;font-size:26px;font-weight:600}
 .codeinput{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}
+
+/* ---- game feel: motion + effects (B) ---- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:.85}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,2px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes floatUp{0%{transform:translateY(0) scale(.8);opacity:0}15%{opacity:1;transform:translateY(-8px) scale(1.2)}100%{transform:translateY(-54px) scale(1);opacity:0}}
+@keyframes jump{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(-70px,-120px) rotate(-18deg)}100%{transform:translate(-140px,10px) rotate(22deg);opacity:1}}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gc),0 0 6px var(--gc)}50%{box-shadow:0 0 0 3px var(--gc),0 0 22px var(--gc)}}
+@keyframes bannerIn{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0}18%{transform:translate(-50%,-50%) scale(1);opacity:1}78%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(.9);opacity:0}}
+@keyframes bang{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.fade{animation:fadeIn .28s ease-out}
+.pop{animation:pop .35s ease-out both}
+.tense{animation:shake .35s linear infinite}
+.pulse{animation:pulse .5s ease-in-out infinite}
+.banner{position:absolute;left:50%;top:44%;z-index:20;pointer-events:none;font-weight:600;white-space:nowrap;text-shadow:0 5px 0 #3a2216,0 0 14px #00000080;animation:bannerIn 1.3s ease-out both}
+.b,.chip{transition:filter .12s,transform .06s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}

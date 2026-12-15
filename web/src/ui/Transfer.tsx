@@ -1,4 +1,4 @@
-// Screen 13 · โอนปลา (design: L13_Transfer.dc.html)
+// Screen 13 · Transfer fish (design: L13_Transfer.dc.html)
 import { useState } from 'react'
 import type { FishItem } from '../../../shared/web3-interface'
 import { formatWeight, shortAddr, tierStyle } from '../game/fish'
@@ -29,7 +29,7 @@ export default function Transfer({ fish, game, onBack, onDone }: { fish: FishIte
       await game.fish.transferFish(to.trim().toLowerCase(), fish.tokenId)
       setSent(true)
     } catch (e) {
-      setMsg(isUserRejectedError(e) ? { cancel: true, text: 'กดยกเลิกก็ไม่เป็นไร ปลายังอยู่กับคุณ' } : { cancel: false, text: toFriendlyWeb3Error(e).message })
+      setMsg(isUserRejectedError(e) ? { cancel: true, text: 'Cancelled, no problem. The fish is still yours.' } : { cancel: false, text: toFriendlyWeb3Error(e).message })
     }
     setBusy(false)
   }
@@ -38,41 +38,41 @@ export default function Transfer({ fish, game, onBack, onDone }: { fish: FishIte
     <>
       <Backdrop />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
-        <button className="chip" style={{ minHeight: 44 }} disabled={busy} onClick={onBack}>◀ ยกเลิก</button>
-        <h1 className="h">โอนปลาให้เพื่อน</h1>
-        <span className="chip" style={{ cursor: 'default' }}>1 ธุรกรรม</span>
+        <button className="chip" style={{ minHeight: 44 }} disabled={busy} onClick={onBack}>◀ Cancel</button>
+        <h1 className="h">Send a fish to a friend</h1>
+        <span className="chip" style={{ cursor: 'default' }}>1 transaction</span>
       </div>
       <div className="a c col" style={{ left: 16, top: 62, width: 270, height: 300, gap: 6, alignItems: 'center', textAlign: 'center' }}>
         <span className="tag" style={{ background: st.color }}>{st.name}</span>
         <div style={{ background: '#10262b', border: '2px solid #3a2216', padding: '6px 14px' }}><FishSprite tier={fish.tier} w={130} /></div>
         <b style={{ fontSize: 20 }}>{formatWeight(fish.weightGrams)} · #{String(fish.tokenId).padStart(4, '0')}</b>
-        <div className="t">ของคุณ → {valid ? shortAddr(to.trim()) : 'เพื่อน'}</div>
+        <div className="t">You → {valid ? shortAddr(to.trim()) : 'friend'}</div>
       </div>
       <div className="a col" style={{ left: 306, top: 62, width: 522, gap: 10 }}>
         {sent ? (
           <div className="c col" style={{ background: '#d9efc4' }}>
-            <b style={{ fontSize: 20 }}>โอนแล้ว ✓</b>
-            <div className="t">ส่งปลาให้ {shortAddr(to.trim())} เรียบร้อย</div>
-            <button className="b g" style={{ minHeight: 52 }} onClick={onDone}>กลับไปคลังปลา</button>
+            <b style={{ fontSize: 20 }}>Sent ✓</b>
+            <div className="t">The fish was sent to {shortAddr(to.trim())}</div>
+            <button className="b g" style={{ minHeight: 52 }} onClick={onDone}>Back to my fish</button>
           </div>
         ) : (
           <>
-            <div className="tm">เลือกเพื่อนในห้อง หรือวางที่อยู่</div>
+            <div className="tm">Pick a friend from the room, or paste an address</div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              {mates.length === 0 && <span className="tm">ไม่มีเพื่อนจากห้องล่าสุด วางที่อยู่ด้านล่างได้เลย</span>}
+              {mates.length === 0 && <span className="tm">No friends from the last room. Paste an address below.</span>}
               {mates.map((m) => (
                 <button key={m.address} className={`chip${to.toLowerCase() === m.address ? ' on' : ''}`} style={{ minHeight: 44 }} onClick={() => { sfx.click(); setTo(m.address) }}>
                   {m.name.toUpperCase()} · {shortAddr(m.address)}
                 </button>
               ))}
             </div>
-            <input className="c" aria-label="ที่อยู่ปลายทาง" placeholder="0x…" spellCheck={false} autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)}
+            <input className="c" aria-label="Recipient address" placeholder="0x…" spellCheck={false} autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)}
               style={{ fontFamily: 'monospace', fontSize: 15, padding: 12, width: '100%', boxSizing: 'border-box' }} />
-            <div className="c" style={{ background: '#f4dcb4' }}><b>โอนแล้วเรียกคืนไม่ได้</b><div className="t">ตรวจชื่อและที่อยู่ให้ถูกต้องก่อนกดยืนยัน</div></div>
+            <div className="c" style={{ background: '#f4dcb4' }}><b>Transfers cannot be undone</b><div className="t">Double-check the address before you confirm</div></div>
             {msg && <div role="alert" style={{ color: msg.cancel ? '#9fc9c4' : '#ffb4a2', fontSize: 14 }}>{msg.text}</div>}
-            {to && !valid && <div style={{ color: '#ffb4a2', fontSize: 14 }}>ที่อยู่ต้องขึ้นต้น 0x ตามด้วย 40 ตัวอักษร และไม่ใช่ของคุณเอง</div>}
-            <button className="b g" disabled={!valid || busy} style={{ minHeight: 56, fontSize: 20 }} onClick={go}>{busy ? 'รอยืนยันใน Wallet...' : 'ยืนยันโอนใน Wallet'}</button>
-            <div className="tm">ถ้ากดยกเลิกใน Wallet ปลายังอยู่กับคุณ</div>
+            {to && !valid && <div style={{ color: '#ffb4a2', fontSize: 14 }}>The address must start with 0x followed by 40 characters, and cannot be your own</div>}
+            <button className="b g" disabled={!valid || busy} style={{ minHeight: 56, fontSize: 20 }} onClick={go}>{busy ? 'Confirm in your wallet...' : 'Confirm transfer in wallet'}</button>
+            <div className="tm">If you cancel in your wallet, the fish stays with you</div>
           </>
         )}
       </div>

@@ -1,4 +1,4 @@
-// Screen 03 · สร้าง/เข้าห้อง (design: L03_Room.dc.html)
+// Screen 03 · Create/join room (design: L03_Room.dc.html)
 import { useState } from 'react'
 import { createRoom, joinRoom } from '../lib/api'
 import { playerName } from './session'
@@ -32,7 +32,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
       const { code } = await createRoom({ player: address!, name: playerName(), solo: false })
       onEnter(code, false, players)
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'สร้างห้องไม่ได้')
+      setErr(e instanceof Error ? e.message : 'Could not create the room')
       setBusy(null)
     }
   }
@@ -46,7 +46,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
       await joinRoom({ code, player: address!, name: playerName() })
       onEnter(code, false, 4)
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'เข้าห้องไม่ได้')
+      setErr(e instanceof Error ? e.message : 'Could not join the room')
       setBusy(null)
     }
   }
@@ -55,45 +55,45 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
     <>
       <RoomScene />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ กลับ</button>
-        <h1 className="h">ห้องเล่น</h1>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onNeedWallet}>{address ? `Wallet ✓ ${shortAddr(address)}` : 'เชื่อม Wallet ✕ ยังไม่เชื่อม'}</button>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ Back</button>
+        <h1 className="h">Play room</h1>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onNeedWallet}>{address ? `Wallet ✓ ${shortAddr(address)}` : 'Connect Wallet ✕ not connected'}</button>
       </div>
 
       <div className="a c col" style={{ left: 16, top: 66, width: 400, height: 252, gap: 10 }}>
-        <b style={{ fontSize: 20 }}>สร้างห้อง</b>
-        <div className="t">จำนวนผู้เล่น</div>
+        <b style={{ fontSize: 20 }}>Create room</b>
+        <div className="t">Players</div>
         <div className="row" style={{ gap: 8 }}>
           {[2, 3, 4].map((n) => (
             <button key={n} className={`chip${players === n ? ' on' : ''}`} aria-pressed={players === n}
               style={{ minHeight: 44, width: 80, justifyContent: 'center' }} onClick={() => { sfx.click(); setPlayers(n) }}>
-              {n} คน
+              {n} players
             </button>
           ))}
         </div>
-        <div className="t">รอบละ 180 วินาที · ปลาสูงสุด 10 ตัวต่อคน</div>
+        <div className="t">180 s per round · max 10 fish per player</div>
         <div style={{ flex: 1 }} />
-        <button className="b" disabled={busy !== null} onClick={create}>{busy === 'create' ? 'กำลังสร้าง...' : 'สร้างห้อง'}</button>
+        <button className="b" disabled={busy !== null} onClick={create}>{busy === 'create' ? 'Creating...' : 'Create room'}</button>
       </div>
 
       <div className="a c col" style={{ left: 428, top: 66, width: 400, height: 252, gap: 10 }}>
-        <b style={{ fontSize: 20 }}>เข้าห้องด้วยรหัส</b>
+        <b style={{ fontSize: 20 }}>Join with a code</b>
         <div style={{ position: 'relative', paddingTop: 6 }}>
           <div className="row" style={{ gap: 8 }} aria-hidden="true">
             {[0, 1, 2, 3].map((i) => <span key={i} className="codebox">{code[i] ?? ''}</span>)}
           </div>
-          <input className="codeinput" aria-label="รหัสห้อง 4 ตัว" inputMode="text" autoCapitalize="characters" autoComplete="off"
+          <input className="codeinput" aria-label="Room code (4 characters)" inputMode="text" autoCapitalize="characters" autoComplete="off"
             maxLength={4} value={code} onChange={(e) => setCode(clean(e.target.value))}
             onKeyDown={(e) => { if (e.key === 'Enter' && CODE_RE.test(code)) void join() }} />
         </div>
-        <div className="t">หรือเปิดลิงก์ที่เพื่อนส่งให้</div>
+        <div className="t">or open the link a friend sent you</div>
         <div style={{ flex: 1 }} />
-        <button className="b g" disabled={busy !== null || !CODE_RE.test(code)} onClick={join}>{busy === 'join' ? 'กำลังเข้า...' : 'เข้าห้อง'}</button>
+        <button className="b g" disabled={busy !== null || !CODE_RE.test(code)} onClick={join}>{busy === 'join' ? 'Joining...' : 'Join room'}</button>
       </div>
 
       {err
-        ? <div className="a" role="alert" style={{ left: 16, right: 16, bottom: 14, textAlign: 'center', color: '#ffb4a2', fontSize: 16 }}>{err} · ลองอีกครั้ง</div>
-        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>เลือกจำนวนผู้เล่นที่ต้องการ แล้วส่งรหัสให้เพื่อน (เล่นคนเดียวเริ่มได้จากหน้าแรก)</div>}
+        ? <div className="a" role="alert" style={{ left: 16, right: 16, bottom: 14, textAlign: 'center', color: '#ffb4a2', fontSize: 16 }}>{err} · Try again</div>
+        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>Pick the number of players, then send the code to your friends. (Solo starts from the home screen.)</div>}
     </>
   )
 }

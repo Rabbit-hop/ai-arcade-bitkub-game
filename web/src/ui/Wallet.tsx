@@ -1,4 +1,4 @@
-// Screen 02 · เชื่อม Wallet (design: L02_Wallet.dc.html), with a chain choice: KUB Chain (main) or Solana (bonus).
+// Screen 02 · Connect Wallet (design: L02_Wallet.dc.html), with a chain choice: KUB Chain (main) or Solana (bonus).
 // KUB is needed to play and claim fish (rooms, tickets and the NFT contract are on KUB); Solana is an optional extra record.
 // C's modal does the real KUB wallet picking / QR.
 import { useEffect, useRef, useState } from 'react'
@@ -10,14 +10,14 @@ import type { Game } from './useGame'
 import Backdrop from './Backdrop'
 
 const KUB_WALLETS = [
-  { name: 'KUB Wallet', note: 'แนะนำ · เปิดในแอปหรือสแกน QR', color: '#8fcf6a', hot: true },
-  { name: 'MetaMask', note: 'ตรวจพบอัตโนมัติถ้าติดตั้งไว้', color: '#f2c14e' },
-  { name: 'OKX Wallet', note: 'ตรวจพบอัตโนมัติถ้าติดตั้งไว้', color: '#5fb4d9' },
-  { name: 'Rabby', note: 'ตรวจพบอัตโนมัติถ้าติดตั้งไว้', color: '#c7a6e8' },
+  { name: 'KUB Wallet', note: 'Recommended · open in the app or scan the QR', color: '#8fcf6a', hot: true },
+  { name: 'MetaMask', note: 'Detected automatically if installed', color: '#f2c14e' },
+  { name: 'OKX Wallet', note: 'Detected automatically if installed', color: '#5fb4d9' },
+  { name: 'Rabby', note: 'Detected automatically if installed', color: '#c7a6e8' },
 ]
 const SOL_WALLETS = [
-  { name: 'Phantom', note: 'ตรวจพบอัตโนมัติถ้าติดตั้งไว้', color: '#c7a6e8' },
-  { name: 'Solflare', note: 'ตรวจพบอัตโนมัติถ้าติดตั้งไว้', color: '#f2c14e' },
+  { name: 'Phantom', note: 'Detected automatically if installed', color: '#c7a6e8' },
+  { name: 'Solflare', note: 'Detected automatically if installed', color: '#f2c14e' },
 ]
 
 type Chain = 'kub' | 'sol'
@@ -46,63 +46,63 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
     <>
       <Backdrop />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ กลับ</button>
-        <h1 className="h">เชื่อม Wallet</h1>
-        <span className="chip" style={{ cursor: 'default' }}>ไม่ต้องเซ็นข้อความ</span>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ Back</button>
+        <h1 className="h">Connect Wallet</h1>
+        <span className="chip" style={{ cursor: 'default' }}>No message signing</span>
       </div>
 
       <div className="a row" style={{ left: 16, right: 16, top: 58, gap: 8 }}>
-        {tab('kub', 'KUB Chain · หลัก (ใช้เล่นและรับปลา)', !!address)}
-        {tab('sol', `Solana · โบนัส (${CLUSTER})`, !!sol.address)}
+        {tab('kub', 'KUB Chain · main (play and claim fish)', !!address)}
+        {tab('sol', `Solana · bonus (${CLUSTER})`, !!sol.address)}
       </div>
 
       {chain === 'kub' ? (
         <>
           <div className="a col" style={{ left: 16, top: 104, width: 410, gap: 6 }}>
-            <div className="tm">{MOCK ? 'โหมดทดลอง · กระเป๋าจำลอง' : 'วอลเล็ตที่ใช้ได้ (เลือกในหน้าต่างถัดไป)'}</div>
+            <div className="tm">{MOCK ? 'Demo mode · mock wallet' : 'Supported wallets (pick one in the next window)'}</div>
             {KUB_WALLETS.map((w) => (
               <div key={w.name} className="c row" style={{ gap: 10, padding: '4px 10px', minHeight: 46, borderColor: w.hot ? '#e0694f' : undefined }}>
                 <span className="ic" style={{ background: w.color, width: 28, height: 28 }} />
                 <span style={{ flex: 1, lineHeight: 1.15 }}><b style={{ fontSize: 16 }}>{w.name}</b><br /><span className="t">{w.note}</span></span>
-                {w.hot && <span className="tag">แนะนำ</span>}
+                {w.hot && <span className="tag">Top pick</span>}
               </div>
             ))}
           </div>
 
           <div className="a c col" style={{ left: 446, top: 104, width: 382, height: 158, gap: 6 }}>
-            <b style={{ fontSize: 17 }}>{address ? 'เชื่อมต่อแล้ว' : 'วิธีเชื่อม'}</b>
+            <b style={{ fontSize: 17 }}>{address ? 'Connected' : 'How to connect'}</b>
             {address ? (
               <>
                 <div className="t" style={{ fontFamily: 'monospace', fontSize: 15 }}>{shortAddr(address)}</div>
-                <div className="t">{chainOk ? 'อยู่บนเครือข่าย KUB ที่ถูกต้อง' : 'Wallet อยู่คนละเครือข่าย กดสลับเป็น KUB ด้านล่าง'}</div>
+                <div className="t">{chainOk ? 'On the correct KUB network' : 'Wallet is on a different network. Tap "Switch to KUB" below.'}</div>
                 <div style={{ flex: 1 }} />
-                <button className="b m" style={{ minHeight: 36, fontSize: 14 }} onClick={() => { sfx.click(); void game.disconnect() }}>ตัดการเชื่อมต่อ</button>
+                <button className="b m" style={{ minHeight: 36, fontSize: 14 }} onClick={() => { sfx.click(); void game.disconnect() }}>Disconnect</button>
               </>
             ) : (
               <>
-                <div className="t">บนคอม: เลือก Wallet ที่ติดตั้งไว้ในเบราว์เซอร์ (ตรวจพบอัตโนมัติ)</div>
-                <div className="t">บนมือถือ: เปิดแอป KUB Wallet แล้วสแกน QR (WalletConnect v2) หรือกดเปิดแอปโดยตรง</div>
+                <div className="t">Desktop: pick a wallet installed in your browser (detected automatically)</div>
+                <div className="t">Phone: open the KUB Wallet app and scan the QR (WalletConnect v2), or open the app directly</div>
                 {game.walletError && <div role="alert" style={{ color: '#a3261d', fontSize: 14 }}>{game.walletError}</div>}
               </>
             )}
           </div>
 
           <div className="a row" style={{ left: 446, top: 272, width: 382, gap: 6, flexWrap: 'wrap' }}>
-            {chip(!!address, `1 เชื่อม ${address ? '✓' : ''}`)}
-            {chip(!!address && chainOk, `2 สลับเป็น KUB ${address && chainOk ? '✓' : ''}`)}
-            {chip(!!address && chainOk, '3 พร้อม')}
+            {chip(!!address, `1 Connect ${address ? '✓' : ''}`)}
+            {chip(!!address && chainOk, `2 Switch to KUB ${address && chainOk ? '✓' : ''}`)}
+            {chip(!!address && chainOk, '3 Ready')}
           </div>
-          <div className="a tm" style={{ left: 16, bottom: 14, width: 410 }}>Wallet จะเด้งเฉพาะตอนรับปลาและโอนปลา</div>
+          <div className="a tm" style={{ left: 16, bottom: 14, width: 410 }}>Your wallet only pops up when you claim or transfer fish</div>
           <div className="a" style={{ left: 446, right: 16, bottom: 14 }}>
-            {!address ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); game.connect() }}>เชื่อมต่อ KUB</button>
-              : !chainOk ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); void game.switchChain() }}>สลับเป็น KUB</button>
-              : <button className="b g" style={{ width: '100%' }} onClick={() => { sfx.click(); onDone() }}>ไปต่อ</button>}
+            {!address ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); game.connect() }}>Connect KUB</button>
+              : !chainOk ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); void game.switchChain() }}>Switch to KUB</button>
+              : <button className="b g" style={{ width: '100%' }} onClick={() => { sfx.click(); onDone() }}>Continue</button>}
           </div>
         </>
       ) : (
         <>
           <div className="a col" style={{ left: 16, top: 104, width: 410, gap: 6 }}>
-            <div className="tm">{sol.available ? 'ตรวจพบ Wallet Solana ในเบราว์เซอร์' : 'ยังไม่พบ Wallet Solana ในเบราว์เซอร์นี้'}</div>
+            <div className="tm">{sol.available ? 'Solana wallet detected in the browser' : 'No Solana wallet found in this browser'}</div>
             {SOL_WALLETS.map((w) => (
               <div key={w.name} className="c row" style={{ gap: 10, padding: '4px 10px', minHeight: 46 }}>
                 <span className="ic" style={{ background: w.color, width: 28, height: 28 }} />
@@ -110,24 +110,24 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
               </div>
             ))}
             <div className="c" style={{ background: '#f4dcb4', padding: '6px 10px' }}>
-              <b style={{ fontSize: 14 }}>Solana เป็นตัวเสริม</b>
-              <div className="t" style={{ fontSize: 12 }}>ห้อง ปลา NFT และการรับปลาอยู่บน KUB Chain ต้องเชื่อม KUB เพื่อเล่น</div>
+              <b style={{ fontSize: 14 }}>Solana is optional</b>
+              <div className="t" style={{ fontSize: 12 }}>Rooms, fish NFTs and claiming live on KUB Chain. Connect KUB to play.</div>
             </div>
           </div>
 
           <div className="a c col" style={{ left: 446, top: 104, width: 382, height: 158, gap: 6 }}>
-            <b style={{ fontSize: 17 }}>{sol.address ? 'เชื่อม Solana แล้ว' : 'ทำอะไรได้บ้าง'}</b>
+            <b style={{ fontSize: 17 }}>{sol.address ? 'Solana connected' : 'What you can do'}</b>
             {sol.address ? (
               <>
                 <div className="t" style={{ fontFamily: 'monospace', fontSize: 15 }}>{shortAddr(sol.address)}</div>
-                <div className="t">เครือข่าย {CLUSTER} · หลังจบรอบกด "บันทึกผลรอบบน Solana" ได้</div>
+                <div className="t">Network {CLUSTER} · after a round you can tap "Record round on Solana"</div>
                 <div style={{ flex: 1 }} />
-                <button className="b m" style={{ minHeight: 36, fontSize: 14 }} onClick={() => { sfx.click(); void sol.disconnect() }}>ตัดการเชื่อมต่อ</button>
+                <button className="b m" style={{ minHeight: 36, fontSize: 14 }} onClick={() => { sfx.click(); void sol.disconnect() }}>Disconnect</button>
               </>
             ) : (
               <>
-                <div className="t">บันทึกผลรอบของคุณเป็นหลักฐานบน Solana (ธุรกรรม Memo ค่าธรรมเนียมต่ำมาก)</div>
-                <div className="t">{CLUSTER === 'devnet' ? 'ตอนนี้ใช้ devnet ขอ SOL ฟรีที่ faucet.solana.com' : `เครือข่าย ${CLUSTER}`}</div>
+                <div className="t">Record your round result on Solana as proof (a Memo transaction with a very low fee)</div>
+                <div className="t">{CLUSTER === 'devnet' ? 'Using devnet now. Get free SOL at faucet.solana.com' : `Network ${CLUSTER}`}</div>
                 {sol.error && <div role="alert" style={{ color: '#a3261d', fontSize: 14 }}>{sol.error}</div>}
               </>
             )}
@@ -135,12 +135,12 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
 
           <div className="a" style={{ left: 446, right: 16, bottom: 14 }}>
             {!sol.address
-              ? <button className="b" style={{ width: '100%' }} disabled={sol.busy || !sol.available} onClick={() => { sfx.click(); sol.connect().catch(() => {}) }}>{sol.busy ? 'กำลังเชื่อม...' : sol.available ? 'เชื่อมต่อ Solana' : 'ติดตั้ง Phantom หรือ Solflare ก่อน'}</button>
+              ? <button className="b" style={{ width: '100%' }} disabled={sol.busy || !sol.available} onClick={() => { sfx.click(); sol.connect().catch(() => {}) }}>{sol.busy ? 'Connecting...' : sol.available ? 'Connect Solana' : 'Install Phantom or Solflare first'}</button>
               : address
-                ? <button className="b g" style={{ width: '100%' }} onClick={() => { sfx.click(); onDone() }}>ไปต่อ</button>
-                : <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); setChain('kub') }}>ไปเชื่อม KUB เพื่อเล่น</button>}
+                ? <button className="b g" style={{ width: '100%' }} onClick={() => { sfx.click(); onDone() }}>Continue</button>
+                : <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); setChain('kub') }}>Connect KUB to play</button>}
           </div>
-          <div className="a tm" style={{ left: 16, bottom: 14, width: 410 }}>เชื่อมได้ทั้งสองเครือข่ายพร้อมกัน</div>
+          <div className="a tm" style={{ left: 16, bottom: 14, width: 410 }}>You can connect both networks at once</div>
         </>
       )}
     </>
