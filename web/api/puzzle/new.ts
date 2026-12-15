@@ -1,7 +1,7 @@
 // web/api/puzzle/new.ts
 import crypto from "node:crypto";
 import type { NewPuzzleReq, NewPuzzleRes } from "../../../shared/api-types.ts";
-import { genRandom } from "../../../shared/puzzle-gen.ts";
+import { genRandom } from "../_lib/puzzle-gen.ts";
 import { PUZZLE_TIME_MS, ROOM_TTL_SECONDS, USED_PUZZLE_TTL_SECONDS } from "../_lib/constants.ts";
 import {
   type ApiRequest,
