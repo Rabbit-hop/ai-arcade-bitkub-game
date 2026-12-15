@@ -23,6 +23,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [codeHint, setCodeHint] = useState(false) // true when the last typed chars were rejected (e.g. a Thai keyboard)
+  const [codeFocused, setCodeFocused] = useState(false) // the code field has focus: blink the box that takes the next character
 
   async function create() {
     sfx.click()
@@ -81,10 +82,14 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
         <b style={{ fontSize: 20 }}>Join with a code</b>
         <div style={{ position: 'relative', paddingTop: 6 }}>
           <div className="row" style={{ gap: 8 }} aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => <span key={i} className="codebox">{code[i] ?? ''}</span>)}
+            {[0, 1, 2, 3].map((i) => {
+              const active = codeFocused && i === Math.min(code.length, 3) // the next box to fill (or the last one when full)
+              return <span key={i} className={`codebox${active ? ' active' : ''}${active && !code[i] ? ' empty' : ''}`}>{code[i] ?? ''}</span>
+            })}
           </div>
           <input className="codeinput" aria-label="Room code (4 characters)" inputMode="text" autoCapitalize="characters" autoComplete="off"
             maxLength={4} value={code}
+            onFocus={() => setCodeFocused(true)} onBlur={() => setCodeFocused(false)}
             onChange={(e) => {
               const raw = e.target.value
               const next = clean(raw)
