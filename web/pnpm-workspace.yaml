@@ -1,2 +1,4 @@
+allowBuilds:
+  '@reown/appkit': set this to true or false
 minimumReleaseAgeExclude:
   - vite@8.4.3
