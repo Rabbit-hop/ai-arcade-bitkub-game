@@ -22,6 +22,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
   const [code, setCode] = useState(clean(initialCode))
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [codeHint, setCodeHint] = useState(false) // true when the last typed chars were rejected (e.g. a Thai keyboard)
 
   async function create() {
     sfx.click()
@@ -83,10 +84,21 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
             {[0, 1, 2, 3].map((i) => <span key={i} className="codebox">{code[i] ?? ''}</span>)}
           </div>
           <input className="codeinput" aria-label="Room code (4 characters)" inputMode="text" autoCapitalize="characters" autoComplete="off"
-            maxLength={4} value={code} onChange={(e) => setCode(clean(e.target.value))}
+            maxLength={4} value={code}
+            onChange={(e) => {
+              const raw = e.target.value
+              const next = clean(raw)
+              // chars were dropped (Thai keyboard, or 0 O 1 I): tell the player instead of silently typing nothing
+              setCodeHint(raw.length > 0 && next.length < Math.min(raw.length, 4))
+              setCode(next)
+            }}
             onKeyDown={(e) => { if (e.key === 'Enter' && CODE_RE.test(code)) void join() }} />
         </div>
-        <div className="t">or open the link a friend sent you</div>
+        <div className="t" role={codeHint ? 'status' : undefined} style={codeHint ? { color: '#ffb4a2' } : undefined}>
+          {codeHint
+            ? 'ใช้ได้เฉพาะ A-Z และ 2-9 (ไม่มี 0 O 1 I) · ถ้าพิมพ์ไม่ติด ให้สลับคีย์บอร์ดเป็นภาษาอังกฤษ'
+            : 'or open the link a friend sent you'}
+        </div>
         <div style={{ flex: 1 }} />
         <button className="b g" disabled={busy !== null || !CODE_RE.test(code)} onClick={join}>{busy === 'join' ? 'Joining...' : 'Join room'}</button>
       </div>
