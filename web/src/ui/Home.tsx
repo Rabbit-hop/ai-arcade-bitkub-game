@@ -4,6 +4,7 @@ import { createRoom } from '../lib/api'
 import { playerName } from './session'
 import { unlockAudio, sfx, isMuted, setMuted } from '../game/audio'
 import { shortAddr } from '../game/fish'
+import { TARGET_CHAIN_ID } from '../web3/chains'
 import HomeScene from './scenes/HomeScene'
 import { Ripples } from './Effects'
 
@@ -77,7 +78,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, o
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · Try again</div>
           : <div className="tm">{address ? 'Wallet connected. Ready to play' : 'Connect a wallet to play (no signing)'}</div>}
         <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-          {['2–4 players', '3 min per round', 'KUB Mainnet'].map((t) => (
+          {['2–4 players', '3 min per round', TARGET_CHAIN_ID === 96 ? 'KUB Mainnet' : 'KUB Testnet'].map((t) => (
             <span key={t} className="chip" style={{ minHeight: 28, padding: '2px 8px', fontSize: 12, whiteSpace: 'nowrap' }}>{t}</span>
           ))}
         </div>
