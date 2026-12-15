@@ -16,6 +16,7 @@ interface Props {
 }
 
 export default function Home({ onSolo, onRoom, onWallet, onCollection, address }: Props) {
+  const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
@@ -40,13 +41,20 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, address }
       <div className="a d" style={{ left: 24, top: 24, width: 360, height: 342, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 style={{ margin: 0, fontSize: 54, lineHeight: 1, color: '#f2c14e', textShadow: '0 4px 0 #3a2216', fontWeight: 600 }}>KUB CAST</h1>
         <div style={{ fontSize: 17 }}>ตกปลา แก้ปริศนา แข่งกับเพื่อน</div>
-        <button className="b" style={{ minHeight: 56, fontSize: 22 }} disabled={busy} onClick={solo}>
-          {busy ? 'กำลังเตรียมห้อง...' : 'เริ่มเกม'}
-        </button>
-        <div className="row">
-          <button className="b m" style={{ flex: 1, fontSize: 16 }} onClick={() => { unlockAudio(); sfx.click(); address ? onRoom('create') : onWallet() }}>สร้างห้อง</button>
-          <button className="b m" style={{ flex: 1, fontSize: 16 }} onClick={() => { unlockAudio(); sfx.click(); address ? onRoom('join') : onWallet() }}>เข้าห้อง</button>
-        </div>
+        {!picking ? (
+          <button className="b" style={{ minHeight: 56, fontSize: 22 }} onClick={() => { unlockAudio(); sfx.click(); setPicking(true) }}>เริ่มเกม</button>
+        ) : (
+          <>
+            <div className="tm">เลือกโหมดเล่น</div>
+            <button className="b" style={{ minHeight: 56, fontSize: 20 }} disabled={busy} onClick={solo}>
+              {busy ? 'กำลังเตรียมห้อง...' : 'เล่นคนเดียว'}
+            </button>
+            <button className="b g" style={{ minHeight: 56, fontSize: 20 }} disabled={busy} onClick={() => { sfx.click(); onRoom('create') }}>
+              เล่นหลายคน · สร้าง/เข้าห้อง
+            </button>
+            <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => { sfx.click(); setPicking(false) }}>◀ กลับ</button>
+          </>
+        )}
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · ลองกดอีกครั้ง</div>
           : <div className="tm">{address ? 'ต่อ Wallet แล้ว พร้อมเล่น' : 'ต้องต่อ Wallet ก่อนสร้างห้องหรือเล่น (ไม่ต้องเซ็นข้อความ)'}</div>}
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>

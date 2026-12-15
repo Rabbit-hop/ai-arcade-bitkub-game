@@ -14,11 +14,11 @@ interface Props {
   address: string | null
   onNeedWallet: () => void
   onBack: () => void
-  onEnter: (code: string, solo: boolean) => void
+  onEnter: (code: string, solo: boolean, size: number) => void
 }
 
 export default function Room({ initialCode = '', address, onNeedWallet, onBack, onEnter }: Props) {
-  const [players, setPlayers] = useState(2)
+  const [players, setPlayers] = useState(2) // target room size, 2..4 (the server only enforces the max of 4)
   const [code, setCode] = useState(clean(initialCode))
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -29,9 +29,8 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
     setBusy('create')
     setErr(null)
     try {
-      const solo = players === 1
-      const { code } = await createRoom({ player: address!, name: playerName(), solo })
-      onEnter(code, solo)
+      const { code } = await createRoom({ player: address!, name: playerName(), solo: false })
+      onEnter(code, false, players)
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'สร้างห้องไม่ได้')
       setBusy(null)
@@ -45,7 +44,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
     setErr(null)
     try {
       await joinRoom({ code, player: address!, name: playerName() })
-      onEnter(code, false)
+      onEnter(code, false, 4)
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'เข้าห้องไม่ได้')
       setBusy(null)
@@ -65,10 +64,10 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
         <b style={{ fontSize: 20 }}>สร้างห้อง</b>
         <div className="t">จำนวนผู้เล่น</div>
         <div className="row" style={{ gap: 8 }}>
-          {[1, 2, 3, 4].map((n) => (
+          {[2, 3, 4].map((n) => (
             <button key={n} className={`chip${players === n ? ' on' : ''}`} aria-pressed={players === n}
               style={{ minHeight: 44, width: 80, justifyContent: 'center' }} onClick={() => { sfx.click(); setPlayers(n) }}>
-              {n === 1 ? '1 Solo' : n}
+              {n} คน
             </button>
           ))}
         </div>
@@ -94,7 +93,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
 
       {err
         ? <div className="a" role="alert" style={{ left: 16, right: 16, bottom: 14, textAlign: 'center', color: '#ffb4a2', fontSize: 16 }}>{err} · ลองอีกครั้ง</div>
-        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>เล่นคนเดียว = ห้องส่วนตัวที่มีผู้เล่น 1 คน ใช้ระบบเดียวกัน</div>}
+        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>เลือกจำนวนผู้เล่นที่ต้องการ แล้วส่งรหัสให้เพื่อน (เล่นคนเดียวเริ่มได้จากหน้าแรก)</div>}
     </>
   )
 }

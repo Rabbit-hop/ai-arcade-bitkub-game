@@ -22,7 +22,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'wallet'; back: Screen }
   | { name: 'room'; code?: string }
-  | { name: 'waiting'; code: string }
+  | { name: 'waiting'; code: string; size: number }
   | { name: 'play'; code: string }
   | { name: 'end'; code: string }
   | { name: 'claim'; code: string; count: number }
@@ -48,7 +48,7 @@ export default function App() {
   if (preview === 'gallery') return <Stage><Gallery /></Stage>
 
   // every screen after Home needs a wallet; if it vanished (disconnect / reload) send the player to connect
-  const needsWallet = !['home', 'wallet', 'states'].includes(screen.name)
+  const needsWallet = !['home', 'wallet', 'states', 'room'].includes(screen.name)
   const s: Screen = needsWallet && !game.address ? { name: 'wallet', back: screen } : screen
   const addr = game.address ?? ''
 
@@ -65,10 +65,10 @@ export default function App() {
             address={game.address}
             onNeedWallet={toWallet(s)}
             onBack={home}
-            onEnter={(code, solo) => go(solo ? { name: 'play', code } : { name: 'waiting', code })}
+            onEnter={(code, solo, size) => go(solo ? { name: 'play', code } : { name: 'waiting', code, size })}
           />
         )}
-        {s.name === 'waiting' && <Waiting code={s.code} address={addr} onLeave={home} onStarted={() => go({ name: 'play', code: s.code })} />}
+        {s.name === 'waiting' && <Waiting code={s.code} address={addr} size={s.size} onLeave={home} onStarted={() => go({ name: 'play', code: s.code })} />}
         {s.name === 'play' && <Play code={s.code} address={addr} onLeave={home} onFinished={() => go({ name: 'end', code: s.code })} />}
         {s.name === 'end' && <RoundEnd code={s.code} address={addr} onClaim={(count) => go({ name: 'claim', code: s.code, count })} onAgain={() => go({ name: 'room' })} />}
         {s.name === 'claim' && (

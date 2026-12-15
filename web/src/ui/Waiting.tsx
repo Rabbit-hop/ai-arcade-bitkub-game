@@ -11,11 +11,13 @@ const COLORS = ['#4aa3a2', '#c7a6e8', '#f2c14e', '#e0694f']
 interface Props {
   code: string
   address: string
+  /** room size the host picked (2..4); joiners by code see the maximum */
+  size: number
   onLeave: () => void
   onStarted: () => void
 }
 
-export default function Waiting({ code, address, onLeave, onStarted }: Props) {
+export default function Waiting({ code, address, size, onLeave, onStarted }: Props) {
   const { room, error } = useRoom(code)
   const me = address
   const [starting, setStarting] = useState(false)
@@ -69,12 +71,12 @@ export default function Waiting({ code, address, onLeave, onStarted }: Props) {
           <span className="t" style={{ flex: 1 }}>{link}</span>
           <button className="chip" style={{ background: '#f2c14e', color: '#2b1810', borderColor: '#3a2216', minHeight: 36 }} onClick={copy}>{copied ? 'คัดลอกแล้ว ✓' : 'คัดลอก'}</button>
         </div>
-        <div className="tm">ส่งรหัสหรือลิงก์ให้เพื่อน แล้วรอครบ 2–4 คน</div>
+        <div className="tm">ส่งรหัสหรือลิงก์ให้เพื่อน แล้วรอให้ครบ {size} คน</div>
       </div>
 
       <div className="a col" style={{ left: 420, top: 62, width: 408, gap: 8 }}>
-        <div className="tm">ผู้เล่น {players.length} / {MAX_PLAYERS}</div>
-        {Array.from({ length: MAX_PLAYERS }, (_, i) => {
+        <div className="tm">ผู้เล่น {players.length} / {size}</div>
+        {Array.from({ length: Math.min(MAX_PLAYERS, Math.max(size, players.length)) }, (_, i) => {
           const p = players[i]
           return p ? (
             <div key={p.address} className="c row" style={{ padding: '4px 12px', minHeight: 46 }}>
@@ -96,7 +98,7 @@ export default function Waiting({ code, address, onLeave, onStarted }: Props) {
       <div className="a" style={{ left: 16, right: 16, bottom: 14 }}>
         {startErr && <div role="alert" style={{ color: '#ffb4a2', fontSize: 14, textAlign: 'center', marginBottom: 4 }}>{startErr}</div>}
         {isHost
-          ? <button className="b" style={{ minHeight: 56, fontSize: 22, width: '100%' }} disabled={starting || !room} onClick={start}>{starting ? 'กำลังเริ่ม...' : 'เริ่มแข่ง 3 นาที'}</button>
+          ? <button className="b" style={{ minHeight: 56, fontSize: 22, width: '100%' }} disabled={starting || !room || players.length < 2} onClick={start}>{starting ? 'กำลังเริ่ม...' : players.length < 2 ? 'รอเพื่อนเข้าห้องก่อน' : players.length < size ? `เริ่มเลย (${players.length}/${size} คน)` : 'เริ่มแข่ง 3 นาที'}</button>
           : <div className="b m" style={{ minHeight: 56, fontSize: 20, cursor: 'default' }}>รอเจ้าของห้องกดเริ่ม...</div>}
       </div>
     </>
