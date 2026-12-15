@@ -7,8 +7,9 @@ Last updated: 2026-12-15, after the testnet deploy.
 | Chain | Address | Block | Tx |
 |---|---|---|---|
 | KUB Testnet (25925) | `0x558239e2ec4a454e2f8113194BB53F130920c4Ae` | 37437884 | `0xbddf7f687ffdd199a8d70c847c0e2f08593de224edea0b69538f957a4f2aaf8d` |
-| KUB Mainnet (96) | not deployed yet | | |
+| KUB Mainnet (96) | `0x558239e2ec4a454e2f8113194BB53F130920c4Ae` | 37895636 | `0x6fbc1dcd7a53842d1f5218a33a5ef34eb91d5d638be87fa4b3b73b4d503550f6` |
 
+- Mainnet deploy (2026-12-15 ~16:10): legacy tx type 0 at 30 gwei, gasUsed 2,051,317 (~0.0615 KUB real). Checked on chain after deploy: code 7,899 bytes, owner = deployer, `ticketSigner()` = `0x7A1b786b8E82F2A1526A4B1f66D0B2804bcf9c64`, `name/symbol` = KUB Cast Fish / FISH, tx status 1. The mainnet address equals the testnet address because the same deployer made its first transaction (nonce 0) on both chains; that is expected, not a mix-up.
 - Testnet deploy: legacy tx (type 0), gasPrice 30 gwei read from the chain, cost ~0.06 tKUB.
 - Ticket signer: constructed with `0x563E9bfABFf20Bc08a845226c9fFAdb7D0A99f3C` (C's key, C has left and the key was not handed over). On 2026-12-15 15:19 the testnet signer was rotated with `setTicketSigner` (tx `0x8f287e8f4ca1ff19c27fe81984fac2fcf107c204b05d00e687283ce32c1a9420`) to the team-controlled key `0x7A1b786b8E82F2A1526A4B1f66D0B2804bcf9c64`. Its private key and `PUZZLE_SECRET` are only in `contracts/.env.signer` (git-ignored) and must be pasted into Vercel env vars, never into the repo or chat. The mainnet deploy uses this same new signer (`contracts/.env.mainnet`).
 - Checked: a ticket signed with the new key by C's `signCatchTicket` passes `claim` as a static call against the real testnet contract (no transaction sent).
@@ -35,7 +36,7 @@ Last updated: 2026-12-15, after the testnet deploy.
 - `claim` gas on a real chain: not measured. `reveal` gas (632k for 10 fish) is from ganache, not KUB.
 - `_mint` with a real KUB Wallet (smart account): unconfirmed. KUB Wallet is not supported on testnet through WalletConnect, so this can only be tested on mainnet.
 - Block timing on the real KUB chain for the 2-block wait in `reveal`.
-- Mainnet deploy: not done. The deployer wallet has 0 real KUB on mainnet (as of this note); a teammate must supply KUB.
+- Mainnet: `claim` / `reveal` / transfer on the real mainnet contract NOT run yet (needs the Vercel env switched to chain 96 and a real wallet).
 - Not verified on KubScan.
 - Randomness is the blockhash stand-in. It is NOT safe for anything with real monetary value (a validator could influence it). The fish are game NFTs with no monetary value, so the real risk here is low.
 

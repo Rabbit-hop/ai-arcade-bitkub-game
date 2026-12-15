@@ -10,8 +10,9 @@
   },
   "mainnet": {
     "chainId": 96,
-    "FishCatch": null,
-    "deployBlock": null,
-    "ticketSigner": null
+    "FishCatch": "0x558239e2ec4a454e2f8113194BB53F130920c4Ae",
+    "deployBlock": 37895636,
+    "ticketSigner": "0x7A1b786b8E82F2A1526A4B1f66D0B2804bcf9c64",
+    "deployTx": "0x6fbc1dcd7a53842d1f5218a33a5ef34eb91d5d638be87fa4b3b73b4d503550f6"
   }
 }
