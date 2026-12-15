@@ -209,7 +209,7 @@ const mock = {
     await delay()
     const room = getRoom(req.roomCode)
     tick(room)
-    if (room.status !== 'finished') fail('The round is not over yet')
+    if (room.status !== 'finished' && !(req.early && room.status === 'playing')) fail('The round is not over yet')
     const me = room.players.find((p) => p.address === req.player)
     if (!me || me.catches < 1) fail('No fish to claim')
     return {

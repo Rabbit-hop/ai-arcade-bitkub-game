@@ -80,6 +80,8 @@ export interface RoomState {
 export interface TicketReq {
   roomCode: string;
   player: string;
+  /** save the fish caught so far without waiting for the round to end (ticket count is fixed at that moment) */
+  early?: boolean;
 }
 export interface TicketRes {
   count: number; // 1..10, equals the player's catches

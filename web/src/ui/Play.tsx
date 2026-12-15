@@ -26,10 +26,12 @@ interface Props {
   code: string
   address: string
   onFinished: () => void
+  /** claim the fish caught so far, without waiting for the round to end */
+  onSaveNow: (count: number) => void
   onLeave: () => void
 }
 
-export default function Play({ code, address, onFinished, onLeave }: Props) {
+export default function Play({ code, address, onFinished, onSaveNow, onLeave }: Props) {
   const { room, error, msLeft } = useRoom(code)
   const me = room?.players.find((p) => p.address === address)
   const playing = room?.status === 'playing'
@@ -222,6 +224,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
           <div className="t">{phase === 'bucketFull' ? 'Bucket full. Claim after the round.' : 'Species and weight are revealed when you claim.'}</div>
           <div className="row" style={{ width: '100%' }}>
             {phase === 'caught' && <button className="b" style={{ flex: 1, minHeight: 52 }} onClick={() => loop.cast()}>Keep fishing</button>}
+            {playing && catches > 0 && <button className="b g" style={{ flex: 1, minHeight: 52, fontSize: 16 }} onClick={() => { sfx.click(); onSaveNow(catches) }}>Save {catches} to collection</button>}
             {phase === 'bucketFull' && <div className="b m" style={{ flex: 1, minHeight: 48, cursor: 'default' }}>Round ends in {room?.endsAt ? fmtClock(left) : ''}</div>}
             {MOCK && <button className="b m" style={{ flex: 1, minHeight: 48, fontSize: 15 }} onClick={() => mockEndRoom(code)}>End game</button>}
           </div>
@@ -244,6 +247,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
         <>
           <button className="a chip" style={{ left: 12, bottom: 14, minHeight: 44 }} onClick={onLeave}>◀ Exit</button>
           <div className="a chip" style={{ left: 100, bottom: 14, minHeight: 44, cursor: 'default' }}>Room {code}</div>
+          {playing && catches > 0 && <button className="a chip" style={{ right: 230, bottom: 14, minHeight: 44, background: '#8fcf6a', color: '#3a2216', borderColor: '#3a2216' }} onClick={() => { sfx.click(); onSaveNow(catches) }}>Save {catches} fish now</button>}
           {MOCK && <button className="a chip" style={{ right: 120, bottom: 14, minHeight: 44, background: '#e0694f', color: '#3a2216', borderColor: '#3a2216' }} onClick={() => mockEndRoom(code)}>End game</button>}
           <button className="a chip" aria-pressed={muted} style={{ right: 12, bottom: 14, minHeight: 44 }} onClick={() => { setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
           {finePointer && canCast && <div className="a chip" style={{ left: 200, bottom: 14, minHeight: 44, cursor: 'default' }}>Space = cast · 1–4 = answer</div>}

@@ -66,7 +66,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
 
-    if (room.status !== "finished") {
+    // Normally the round must be over. `early` lets a player save what they have caught so far:
+    // the ticket is issued once per (room, player) and its count is fixed, so it can never be claimed twice.
+    const earlyOk = body.early === true && room.status === "playing";
+    if (room.status !== "finished" && !earlyOk) {
       sendError(res, 409, "ยังไม่จบรอบ ไม่สามารถออกตั๋วรับปลาได้");
       return;
     }

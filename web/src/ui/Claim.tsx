@@ -19,13 +19,15 @@ const RATE_WAIT_S = 12
 interface Props {
   code: string
   count: number
+  /** claiming mid-round ("Save fish now") */
+  early?: boolean
   game: Game
   onBack: () => void
   onNeedWallet: () => void
   onRevealed: (fish: FishItem[], claimTx?: string, revealTx?: string) => void
 }
 
-export default function Claim({ code, count, game, onBack, onNeedWallet, onRevealed }: Props) {
+export default function Claim({ code, count, early, game, onBack, onNeedWallet, onRevealed }: Props) {
   const [p, setP] = useState(0) // 0 idle, 1..4 = step in progress
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'cancel' | 'error' | 'expired' | 'rate'; text: string } | null>(null)
@@ -51,7 +53,7 @@ export default function Claim({ code, count, game, onBack, onNeedWallet, onRevea
     setP(1)
     try {
       if (!game.chainOk) await game.switchChain()
-      const ticket = await getTicket({ roomCode: code, player: game.address })
+      const ticket = await getTicket({ roomCode: code, player: game.address, early })
       setExpiry(ticket.expiry)
       if (ticket.expiry <= Math.floor(Date.now() / 1000)) throw new Error('ticketexpired')
       setP(2)

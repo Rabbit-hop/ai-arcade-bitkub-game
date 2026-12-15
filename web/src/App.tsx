@@ -27,7 +27,7 @@ type Screen =
   | { name: 'waiting'; code: string; size: number }
   | { name: 'play'; code: string }
   | { name: 'end'; code: string }
-  | { name: 'claim'; code: string; count: number }
+  | { name: 'claim'; code: string; count: number; early?: boolean }
   | { name: 'reveal'; fish: FishItem[]; tx?: string }
   | { name: 'collection' }
   | { name: 'shop' }
@@ -74,10 +74,10 @@ export default function App() {
           />
         )}
         {s.name === 'waiting' && <Waiting code={s.code} address={addr} size={s.size} onLeave={home} onStarted={() => go({ name: 'play', code: s.code })} />}
-        {s.name === 'play' && <Play code={s.code} address={addr} onLeave={home} onFinished={() => go({ name: 'end', code: s.code })} />}
+        {s.name === 'play' && <Play code={s.code} address={addr} onLeave={home} onSaveNow={(count) => go({ name: 'claim', code: s.code, count, early: true })} onFinished={() => go({ name: 'end', code: s.code })} />}
         {s.name === 'end' && <RoundEnd code={s.code} address={addr} onClaim={(count) => go({ name: 'claim', code: s.code, count })} onAgain={() => go({ name: 'room' })} />}
         {s.name === 'claim' && (
-          <Claim code={s.code} count={s.count} game={game} onBack={() => go({ name: 'end', code: s.code })} onNeedWallet={toWallet(s)}
+          <Claim code={s.code} count={s.count} early={s.early} game={game} onBack={() => go(s.early ? { name: 'play', code: s.code } : { name: 'end', code: s.code })} onNeedWallet={toWallet(s)}
             onRevealed={(fish, tx) => go({ name: 'reveal', fish, tx })} />
         )}
         {s.name === 'reveal' && <Reveal fish={s.fish} claimTx={s.tx} txUrl={game.txUrl} onInventory={() => go({ name: 'collection' })} />}
