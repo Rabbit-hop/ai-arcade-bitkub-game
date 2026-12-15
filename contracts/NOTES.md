@@ -36,7 +36,13 @@ Last updated: 2026-12-15, after the testnet deploy.
 - Block timing on the real KUB chain for the 2-block wait in `reveal`.
 - Mainnet deploy: not done. The deployer wallet has 0 real KUB on mainnet (as of this note); a teammate must supply KUB.
 - Not verified on KubScan.
-- Randomness is the blockhash stand-in (testnet only). It is NOT safe on mainnet. Durian Entropy / `FishCatchDurian.sol`: not started and no decision yet. If Durian is not used, the submission text must say the randomness is a stand-in; do not claim Durian.
+- Randomness is the blockhash stand-in. It is NOT safe for anything with real monetary value (a validator could influence it). The fish are game NFTs with no monetary value, so the real risk here is low.
+
+## Decision: Durian Entropy is NOT used (A, 2026-12-15)
+- Decided by A: no `FishCatchDurian.sol`; the `claim` -> `reveal` flow stays as it is, mainnet uses `FishCatch` with the blockhash stand-in. Nothing was built or tested for Durian.
+- Why: Durian has no testnet (it can only be tested on mainnet with real KUB, and the deployer wallet had 0 KUB on mainnet); the flow would change for B and C after C already finished and tested the current one; a callback with the 150k cbGas in the brief cannot mint 10 fish (~632k gas on ganache), so the design would need a different split (callback stores the seed, `reveal` mints); the SDK is proprietary and use in a public hackathon repo is `[UNVERIFIED]`; and the mainnet freeze is 15:30.
+- The submission text MUST say that the randomness is a stand-in (blockhash) and must NOT claim Durian. Possible next step to mention: upgrade to Durian Entropy V2.1 (mainnet `0xa32236611eC11980B1F15760eB3432f7e25EFdC8`).
+- `contracts/entropy/` is still in `.gitignore`; if the Durian SDK is ever downloaded, it must not be committed.
 
 ## Housekeeping
 - `contracts/` uses pnpm (`pnpm-lock.yaml`); `package-lock.json` was removed. `pnpm-workspace.yaml` sets `allowBuilds` for bufferutil and utf-8-validate to false (optional speedups) so `pnpm test` exits 0.
