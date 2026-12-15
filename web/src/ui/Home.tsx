@@ -41,7 +41,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, address }
         <h1 style={{ margin: 0, fontSize: 54, lineHeight: 1, color: '#f2c14e', textShadow: '0 4px 0 #3a2216', fontWeight: 600 }}>KUB CAST</h1>
         <div style={{ fontSize: 17 }}>ตกปลา แก้ปริศนา แข่งกับเพื่อน</div>
         <button className="b" style={{ minHeight: 56, fontSize: 22 }} disabled={busy} onClick={solo}>
-          {busy ? 'กำลังเตรียมห้อง...' : address ? 'เล่นคนเดียว · เริ่มเลย' : 'ต่อ Wallet เพื่อเริ่ม'}
+          {busy ? 'กำลังเตรียมห้อง...' : 'เริ่มเกม'}
         </button>
         <div className="row">
           <button className="b m" style={{ flex: 1, fontSize: 16 }} onClick={() => { unlockAudio(); sfx.click(); address ? onRoom('create') : onWallet() }}>สร้างห้อง</button>
