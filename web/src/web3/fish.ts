@@ -81,7 +81,7 @@ async function assertProviderOnTargetChain(provider: EIP1193Like): Promise<void>
     typeof raw === "string" && raw.startsWith("0x") ? parseInt(raw, 16) : Number(raw);
   if (chainId !== TARGET_CHAIN_ID) {
     throw new WalletActionError(
-      `กระเป๋าอยู่คนละเครือข่าย กรุณาสลับเป็น ${TARGET_CHAIN.name} (chain ${TARGET_CHAIN_ID}) ก่อนทำรายการ`
+      `Wrong network. Switch to ${TARGET_CHAIN.name} (chain ${TARGET_CHAIN_ID}).`
     );
   }
 }
@@ -162,7 +162,7 @@ async function waitForReceiptSafe(
       const receipt = await publicClient.getTransactionReceipt({ hash });
       if (receipt) {
         if (receipt.status !== "success") {
-          throw new WalletActionError("ธุรกรรมไม่สำเร็จบนเชน (reverted)");
+          throw new WalletActionError("Transaction reverted.");
         }
         return receipt;
       }
@@ -176,7 +176,7 @@ async function waitForReceiptSafe(
     }
     await sleep(pollMs);
   }
-  throw new WalletActionError("รอยืนยันธุรกรรมนานเกินกำหนด กรุณาตรวจสอบบน KubScan");
+  throw new WalletActionError("Confirmation timed out. Check KubScan.");
 }
 
 async function waitUntilBlock(
@@ -198,7 +198,7 @@ async function waitUntilBlock(
     }
     await sleep(pollMs);
   }
-  throw new WalletActionError("รอบล็อกถัดไปนานเกินกำหนด กรุณาลองใหม่อีกครั้ง");
+  throw new WalletActionError("Timed out waiting for the next block. Try again.");
 }
 
 function parseCatchRequestedId(
@@ -337,7 +337,7 @@ export function createOnChainFishApi(opts: {
       const contractAddress = getFishCatchAddress();
       if (!contractAddress) {
         throw new WalletActionError(
-          "ยังไม่ได้ตั้งค่าที่อยู่สัญญา FishCatch (รอ A deploy และอัปเดต shared/addresses.json)"
+          "FishCatch contract address is not set."
         );
       }
 
@@ -365,7 +365,7 @@ export function createOnChainFishApi(opts: {
         const claimReceipt = await waitForReceiptSafe(publicClient, claimTxHash);
         const requestId = parseCatchRequestedId(claimReceipt, contractAddress);
         if (requestId === null) {
-          throw new WalletActionError("ไม่พบ event CatchRequested ในธุรกรรม claim");
+          throw new WalletActionError("CatchRequested event not found.");
         }
 
         onStep?.("waiting");
@@ -475,19 +475,19 @@ export function createOnChainFishApi(opts: {
     async transferFish(to: string, tokenId: string) {
       const contractAddress = getFishCatchAddress();
       if (!contractAddress) {
-        throw new WalletActionError("ยังไม่ได้ตั้งค่าที่อยู่สัญญา FishCatch");
+        throw new WalletActionError("FishCatch contract address is not set.");
       }
 
       const dest = to.trim().toLowerCase();
       if (!/^0x[0-9a-f]{40}$/.test(dest)) {
-        throw new WalletActionError("ที่อยู่กระเป๋าปลายทางไม่ถูกต้อง (ต้องเป็น 0x และยาว 42 ตัวอักษร)");
+        throw new WalletActionError("Invalid address (0x + 40 characters).");
       }
 
       const publicClient = getKubPublicClient();
       const signer = await opts.getSigner();
 
       if (dest === signer.address.toLowerCase()) {
-        throw new WalletActionError("ไม่สามารถโอนปลาให้กระเป๋าตัวเองได้");
+        throw new WalletActionError("You can't send a fish to yourself.");
       }
 
       try {

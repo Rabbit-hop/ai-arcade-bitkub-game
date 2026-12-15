@@ -71,7 +71,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
             </button>
           ))}
         </div>
-        <div className="t">180 s per round · max 10 fish per player</div>
+        <div className="t">180 s · max 10 fish</div>
         <div style={{ flex: 1 }} />
         <button className="b" disabled={busy !== null} onClick={create}>{busy === 'create' ? 'Creating...' : 'Create room'}</button>
       </div>
@@ -93,7 +93,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
 
       {err
         ? <div className="a" role="alert" style={{ left: 16, right: 16, bottom: 14, textAlign: 'center', color: '#ffb4a2', fontSize: 16 }}>{err} · Try again</div>
-        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>Pick the number of players, then send the code to your friends. (Solo starts from the home screen.)</div>}
+        : <div className="a tm" style={{ left: 16, right: 16, bottom: 16, textAlign: 'center' }}>Pick player count, then share the code.</div>}
     </>
   )
 }

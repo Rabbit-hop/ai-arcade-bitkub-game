@@ -99,7 +99,7 @@ export default function Waiting({ code, address, size, onLeave, onStarted }: Pro
         {startErr && <div role="alert" style={{ color: '#ffb4a2', fontSize: 14, textAlign: 'center', marginBottom: 4 }}>{startErr}</div>}
         {isHost
           ? <button className="b" style={{ minHeight: 56, fontSize: 22, width: '100%' }} disabled={starting || !room || players.length < 2} onClick={start}>{starting ? 'Starting...' : players.length < 2 ? 'Waiting for a friend to join' : players.length < size ? `Start now (${players.length}/${size} players)` : 'Start the 3-minute match'}</button>
-          : <div className="b m" style={{ minHeight: 56, fontSize: 20, cursor: 'default' }}>Waiting for the host to start...</div>}
+          : <div className="b m" style={{ minHeight: 56, fontSize: 20, cursor: 'default' }}>Waiting for host...</div>}
       </div>
     </>
   )

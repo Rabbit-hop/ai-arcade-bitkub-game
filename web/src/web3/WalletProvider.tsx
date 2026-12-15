@@ -64,7 +64,7 @@ export interface Web3ContextValue {
 const Web3Context = createContext<Web3ContextValue | null>(null);
 
 const KNOWN_WALLET_LABELS: Record<string, { label: string; priority: number }> = {
-  [KUB_WALLET_RDNS]: { label: "KUB Wallet (ในแอป)", priority: 0 },
+  [KUB_WALLET_RDNS]: { label: "KUB Wallet (in-app)", priority: 0 },
   "com.okex.wallet": { label: "OKX Wallet", priority: 1 },
   "io.rabby": { label: "Rabby Wallet", priority: 2 },
   "io.metamask": { label: "MetaMask", priority: 3 },
@@ -318,14 +318,14 @@ function WalletInner({ children }: { children: ReactNode }) {
     if (connection.status === "connected" && connection.address && connection.connector) {
       const provider = (await connection.connector.getProvider()) as ActiveSignerContext["provider"];
       if (!provider) {
-        throw new WalletActionError("ไม่พบ provider ของกระเป๋า กรุณาเชื่อมต่อใหม่");
+        throw new WalletActionError("Wallet provider not found. Reconnect.");
       }
       return {
         address: connection.address.toLowerCase() as `0x${string}`,
         provider,
       };
     }
-    throw new WalletActionError("กรุณาเชื่อมต่อกระเป๋าก่อนทำรายการ");
+    throw new WalletActionError("Connect a wallet first.");
   }, [wcSession, connection.status, connection.address, connection.connector]);
 
   const fish = useMemo<FishApi>(
@@ -380,7 +380,7 @@ function WalletInner({ children }: { children: ReactNode }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="เชื่อมต่อกระเป๋า"
+          aria-label="Connect wallet"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeConnectModal();
           }}
@@ -413,9 +413,9 @@ function WalletInner({ children }: { children: ReactNode }) {
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>เชื่อมต่อกระเป๋า</div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>Connect wallet</div>
                 <div style={{ fontSize: 12, color: "#93c5fd" }}>
-                  เครือข่าย: {TARGET_CHAIN.name} (Chain {TARGET_CHAIN_ID})
+                  Network: {TARGET_CHAIN.name} (Chain {TARGET_CHAIN_ID})
                 </div>
               </div>
               <button
@@ -431,7 +431,7 @@ function WalletInner({ children }: { children: ReactNode }) {
                   fontSize: 14,
                 }}
               >
-                ปิด
+                Close
               </button>
             </div>
 
@@ -454,7 +454,7 @@ function WalletInner({ children }: { children: ReactNode }) {
             {wcUri ? (
               <div style={{ textAlign: "center", padding: "8px 0" }}>
                 <div style={{ fontSize: 14, marginBottom: 10, color: "#bae6fd" }}>
-                  สแกน QR ด้วยแอป <b>KUB Wallet</b> บนมือถือ
+                  Scan with the <b>KUB Wallet</b> app
                 </div>
                 <div
                   style={{
@@ -482,7 +482,7 @@ function WalletInner({ children }: { children: ReactNode }) {
                         cursor: "pointer",
                       }}
                     >
-                      เปิดแอป KUB Wallet
+                      Open KUB Wallet
                     </button>
                   )}
                   <button
@@ -497,7 +497,7 @@ function WalletInner({ children }: { children: ReactNode }) {
                       cursor: "pointer",
                     }}
                   >
-                    สร้าง QR ใหม่
+                    New QR code
                   </button>
                   <button
                     type="button"
@@ -511,7 +511,7 @@ function WalletInner({ children }: { children: ReactNode }) {
                       cursor: "pointer",
                     }}
                   >
-                    กลับไปเลือกกระเป๋าอื่น
+                    Choose another wallet
                   </button>
                 </div>
               </div>
@@ -537,9 +537,9 @@ function WalletInner({ children }: { children: ReactNode }) {
                       cursor: busy ? "wait" : "pointer",
                     }}
                   >
-                    <span>KUB Wallet (มือถือ / QR)</span>
+                    <span>KUB Wallet (mobile / QR)</span>
                     <span style={{ fontSize: 12, color: "#6ee7b7" }}>
-                      {TARGET_CHAIN_ID === 96 ? "แนะนำ" : "Mainnet เท่านั้น"}
+                      {TARGET_CHAIN_ID === 96 ? "Recommended" : "Mainnet only"}
                     </span>
                   </button>
                 )}
@@ -585,12 +585,12 @@ function WalletInner({ children }: { children: ReactNode }) {
 
                 {sortedConnectors.length === 0 && !hasReownId && (
                   <div style={{ fontSize: 13, color: "#cbd5e1", padding: 8 }}>
-                    ไม่พบกระเป๋าในเบราว์เซอร์ กรุณาติดตั้ง MetaMask / OKX Wallet หรือตั้งค่า Reown Project ID
+                    No wallet found. Install MetaMask or OKX Wallet.
                   </div>
                 )}
 
                 <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>
-                  เกมนี้ไม่ต้องเซ็นข้อความเพื่อเข้าสู่ระบบ ทำธุรกรรมเฉพาะตอนรับปลาและโอนปลาเท่านั้น
+                  No message signing. Transactions only when claiming or sending fish.
                 </div>
               </div>
             )}

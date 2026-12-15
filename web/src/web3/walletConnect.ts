@@ -86,7 +86,7 @@ export async function connectWalletConnect(opts: {
 }): Promise<WcSessionState> {
   const projectId = getReownProjectId();
   if (!projectId) {
-    throw new Error("ยังไม่ได้ตั้งค่า VITE_REOWN_PROJECT_ID สำหรับ WalletConnect");
+    throw new Error("VITE_REOWN_PROJECT_ID is not set.");
   }
 
   if (opts.fresh) {
@@ -152,7 +152,7 @@ export async function connectWalletConnect(opts: {
   })) as string[];
   const address = accounts?.[0]?.toLowerCase();
   if (!address) {
-    throw new Error("ไม่ได้รับที่อยู่กระเป๋าจาก WalletConnect");
+    throw new Error("No address returned by WalletConnect.");
   }
 
   const rawChain = (await provider.request({

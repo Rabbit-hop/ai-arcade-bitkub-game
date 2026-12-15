@@ -70,39 +70,39 @@ export function toFriendlyWeb3Error(err: unknown): WalletActionError {
 
   const code = findErrorCode(err);
   if (isUserRejectedError(err)) {
-    return new WalletActionError("คุณกดยกเลิกธุรกรรมในกระเป๋า", 4001, true);
+    return new WalletActionError("Cancelled in wallet.", 4001, true);
   }
 
   const text = collectErrorStrings(err);
   const lower = text.toLowerCase();
 
   if (lower.includes("ticketused")) {
-    return new WalletActionError("ตั๋วนี้ถูกใช้รับปลาไปแล้ว", code);
+    return new WalletActionError("This ticket was already used.", code);
   }
   if (lower.includes("ticketexpired")) {
-    return new WalletActionError("ตั๋วรับปลาหมดอายุแล้ว กรุณาลองขอตั๋วใหม่อีกครั้ง", code);
+    return new WalletActionError("Ticket expired. Request a new one.", code);
   }
   if (lower.includes("badsignature")) {
-    return new WalletActionError("ลายเซ็นตั๋วไม่ตรงกับสัญญา กรุณาตรวจสอบเครือข่าย", code);
+    return new WalletActionError("Ticket signature mismatch. Check the network.", code);
   }
   if (lower.includes("alreadyrevealed")) {
-    return new WalletActionError("รายการนี้เปิดรับปลาไปแล้ว", code);
+    return new WalletActionError("This catch was already revealed.", code);
   }
   if (lower.includes("tooearly")) {
-    return new WalletActionError("ระบบกำลังรออีก 1 บล็อกเพื่อสุ่มปลา กรุณาลองอีกครั้ง", code);
+    return new WalletActionError("Waiting for one more block. Try again.", code);
   }
   if (lower.includes("insufficient funds") || lower.includes("not enough funds")) {
-    return new WalletActionError("ยอด KUB ในกระเป๋าไม่พอสำหรับค่าแก๊ส", code);
+    return new WalletActionError("Not enough KUB for gas.", code);
   }
   if (isRateLimitError(err)) {
     return new WalletActionError(
-      "เครือข่าย RPC มีผู้ใช้งานหนาแน่น กรุณารอสักครู่แล้วลองใหม่",
+      "Network busy. Wait a moment and retry.",
       code
     );
   }
 
   return new WalletActionError(
-    text ? `ทำรายการไม่สำเร็จ: ${text.slice(0, 140)}` : "ทำรายการไม่สำเร็จ กรุณาลองใหม่",
+    text ? `Transaction failed: ${text.slice(0, 140)}` : "Transaction failed. Try again.",
     code
   );
 }

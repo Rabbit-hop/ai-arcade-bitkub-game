@@ -56,7 +56,7 @@ export default function Collection({ address, load, onHome, onTransfer }: Props)
 
       <div className="a" style={{ left: 16, top: 62, width: 520, maxHeight: 270, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 8, alignContent: 'start' }}>
         {fish === null && <div className="tm" style={{ gridColumn: '1/-1' }}>Loading your fish...</div>}
-        {fish?.length === 0 && <div className="c" style={{ gridColumn: '1/-1' }}>No fish yet. Play a round, then come back to claim.</div>}
+        {fish?.length === 0 && <div className="c" style={{ gridColumn: '1/-1' }}>No fish yet. Play a round first.</div>}
         {fish?.map((f) => (
           <button key={f.tokenId} className="c col" onClick={() => { sfx.click(); setSel(f.tokenId) }}
             style={{ padding: '4px 6px', gap: 2, alignItems: 'center', cursor: 'pointer', font: 'inherit', outline: f.tokenId === cur?.tokenId ? '4px solid #e0694f' : undefined }}>

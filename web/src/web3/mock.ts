@@ -160,7 +160,7 @@ export const mockWalletApi: WalletApi = {
 export const mockFishApi: FishApi = {
   async claimFish(input: ClaimInput, onStep) {
     if (!currentAddress) {
-      throw new Error("กรุณาเชื่อมต่อกระเป๋าก่อนรับปลา");
+      throw new Error("Connect a wallet before claiming.");
     }
     const count = Math.max(1, Math.min(10, Math.floor(input.count)));
 
@@ -200,20 +200,20 @@ export const mockFishApi: FishApi = {
 
   async transferFish(to: string, tokenId: string) {
     if (!currentAddress) {
-      throw new Error("กรุณาเชื่อมต่อกระเป๋าก่อนโอนปลา");
+      throw new Error("Connect a wallet before sending.");
     }
     const dest = to.trim().toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(dest)) {
-      throw new Error("ที่อยู่กระเป๋าปลายทางไม่ถูกต้อง");
+      throw new Error("Invalid address.");
     }
     if (dest === currentAddress) {
-      throw new Error("ไม่สามารถโอนให้กระเป๋าตัวเองได้");
+      throw new Error("You can't send a fish to yourself.");
     }
     await sleep(600);
     const all = readAllMockFish();
     const target = all.find((f) => f.tokenId === tokenId && f.owner === currentAddress);
     if (!target) {
-      throw new Error(`ไม่พบปลาหมายเลข #${tokenId} ในกระเป๋าของคุณ`);
+      throw new Error(`Fish #${tokenId} not found in your wallet.`);
     }
     target.owner = dest;
     lastMockTxHash = `0x${randomHex(32)}`;

@@ -26,18 +26,18 @@ export interface InventoryProps {
 }
 
 const TIER_META = [
-  { label: TIER_NAMES[0], thai: "ธรรมดา", color: "#9fb4c7", accent: "#d9e6f2", bg: "rgba(159,180,199,0.14)" },
-  { label: TIER_NAMES[1], thai: "ไม่ธรรมดา", color: "#3fa7a0", accent: "#a7ece6", bg: "rgba(63,167,160,0.16)" },
-  { label: TIER_NAMES[2], thai: "หายาก", color: "#3f6fd1", accent: "#b4caff", bg: "rgba(63,111,209,0.18)" },
-  { label: TIER_NAMES[3], thai: "เอพิค", color: "#8a4fd6", accent: "#e0c4ff", bg: "rgba(138,79,214,0.20)" },
-  { label: TIER_NAMES[4], thai: "ตำนาน", color: "#ff4fa3", accent: "#00f0ff", bg: "rgba(255,79,163,0.22)" },
+  { label: TIER_NAMES[0], color: "#9fb4c7", accent: "#d9e6f2", bg: "rgba(159,180,199,0.14)" },
+  { label: TIER_NAMES[1], color: "#3fa7a0", accent: "#a7ece6", bg: "rgba(63,167,160,0.16)" },
+  { label: TIER_NAMES[2], color: "#3f6fd1", accent: "#b4caff", bg: "rgba(63,111,209,0.18)" },
+  { label: TIER_NAMES[3], color: "#8a4fd6", accent: "#e0c4ff", bg: "rgba(138,79,214,0.20)" },
+  { label: TIER_NAMES[4], color: "#ff4fa3", accent: "#00f0ff", bg: "rgba(255,79,163,0.22)" },
 ] as const;
 
 function formatWeight(grams: number): string {
   if (grams >= 1000) {
-    return `${(grams / 1000).toFixed(grams >= 10000 ? 1 : 2)} กก.`;
+    return `${(grams / 1000).toFixed(grams >= 10000 ? 1 : 2)} kg`;
   }
-  return `${grams} กรัม`;
+  return `${grams} g`;
 }
 
 function shortAddr(addr: string): string {
@@ -140,7 +140,7 @@ function InventoryInner({
     if (!selectedFish || !wallet.address) return;
     const dest = toAddress.trim();
     if (!/^0x[0-9a-fA-F]{40}$/.test(dest)) {
-      setError("กรุณากรอกที่อยู่กระเป๋าเพื่อนให้ถูกต้อง (ขึ้นต้นด้วย 0x ยาว 42 ตัวอักษร)");
+      setError("Enter a valid address (0x + 40 characters)");
       return;
     }
 
@@ -153,7 +153,7 @@ function InventoryInner({
       const freshHash = getLastFishTxMeta().transferTxHash;
       const txUrl = freshHash ? fishApi.explorerTxUrl(freshHash) : null;
       setTransferTxUrl(txUrl);
-      setNotice(`โอนปลา #${selectedFish.tokenId} (${TIER_NAMES[selectedFish.tier]}) ให้ ${shortAddr(dest)} สำเร็จแล้ว!`);
+      setNotice(`Sent fish #${selectedFish.tokenId} (${TIER_NAMES[selectedFish.tier]}) to ${shortAddr(dest)}`);
       setSelectedFish(null);
       setToAddress("");
       await fetchList(true);
@@ -202,11 +202,11 @@ function InventoryInner({
                   fontWeight: 600,
                 }}
               >
-                ← กลับ
+                ← Back
               </button>
             )}
             <div>
-              <h1 style={{ margin: 0, fontSize: 22 }}>คลังปลา NFT</h1>
+              <h1 style={{ margin: 0, fontSize: 22 }}>Fish collection</h1>
               <div style={{ fontSize: 12, color: "#93c5fd" }}>
                 {TARGET_CHAIN.name} · ERC-721
               </div>
@@ -247,7 +247,7 @@ function InventoryInner({
                       fontSize: 13,
                     }}
                   >
-                    สลับเป็น {TARGET_CHAIN.name}
+                    Switch to {TARGET_CHAIN.name}
                   </button>
                 )}
                 <button
@@ -267,10 +267,10 @@ function InventoryInner({
                   }}
                 >
                   {loading
-                    ? "กำลังโหลด..."
+                    ? "Loading..."
                     : cooldownSec > 0
-                      ? `รีเฟรช (${cooldownSec}วิ)`
-                      : "รีเฟรช"}
+                      ? `Refresh (${cooldownSec}s)`
+                      : "Refresh"}
                 </button>
                 <button
                   type="button"
@@ -285,7 +285,7 @@ function InventoryInner({
                     fontSize: 13,
                   }}
                 >
-                  ตัดการเชื่อมต่อ
+                  Disconnect
                 </button>
               </>
             ) : (
@@ -303,7 +303,7 @@ function InventoryInner({
                   fontSize: 15,
                 }}
               >
-                เชื่อมต่อกระเป๋า
+                Connect wallet
               </button>
             )}
           </div>
@@ -351,7 +351,7 @@ function InventoryInner({
                 rel="noreferrer"
                 style={{ color: "#6ee7b7", fontWeight: 700 }}
               >
-                ดูบน KubScan ↗
+                View on KubScan ↗
               </a>
             )}
           </div>
@@ -369,10 +369,10 @@ function InventoryInner({
             }}
           >
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
-              เชื่อมต่อกระเป๋าเพื่อดูคลังปลาของคุณ
+              Connect a wallet to see your fish
             </div>
             <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 16 }}>
-              ปลาที่คุณตกได้และรับขึ้นเชนแล้วจะแสดงที่นี่ และสามารถโอนให้เพื่อนได้ทันที
+              Claimed fish show up here. You can send them to friends.
             </div>
             <button
               type="button"
@@ -388,7 +388,7 @@ function InventoryInner({
                 fontSize: 15,
               }}
             >
-              เชื่อมต่อกระเป๋า
+              Connect wallet
             </button>
           </div>
         ) : (
@@ -411,7 +411,7 @@ function InventoryInner({
                   fontWeight: 700,
                 }}
               >
-                ทั้งหมด: {items.length} ตัว
+                Total: {items.length}
               </div>
               {TIER_META.map((m, idx) => (
                 <div
@@ -441,8 +441,8 @@ function InventoryInner({
                 }}
               >
                 {loading
-                  ? "กำลังอ่านข้อมูลปลาจาก KUB Chain..."
-                  : "ยังไม่มีปลาในกระเป๋า ลองตกปลาและกดรับปลาหลังจบรอบดูสิ!"}
+                  ? "Loading fish from KUB Chain..."
+                  : "No fish yet. Play a round, then claim."}
               </div>
             ) : (
               <div
@@ -468,7 +468,7 @@ function InventoryInner({
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                        <span style={{ fontWeight: 700, color: meta.accent }}>{meta.thai}</span>
+                        <span style={{ fontWeight: 700, color: meta.accent }}>{meta.label}</span>
                         <span style={{ color: "#cbd5e1", fontFamily: "monospace" }}>
                           #{fish.tokenId}
                         </span>
@@ -479,7 +479,7 @@ function InventoryInner({
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 15 }}>{meta.label}</div>
                         <div style={{ fontSize: 13, color: "#cbd5e1" }}>
-                          น้ำหนัก {formatWeight(fish.weightGrams)}
+                          Weight {formatWeight(fish.weightGrams)}
                         </div>
                       </div>
                       <button
@@ -503,7 +503,7 @@ function InventoryInner({
                           opacity: wallet.chainOk ? 1 : 0.5,
                         }}
                       >
-                        โอนให้เพื่อน
+                        Send to friend
                       </button>
                     </div>
                   );
@@ -519,7 +519,7 @@ function InventoryInner({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="โอนปลาให้เพื่อน"
+          aria-label="Send fish to a friend"
           onClick={(e) => {
             if (e.target === e.currentTarget && !transferring) setSelectedFish(null);
           }}
@@ -546,13 +546,13 @@ function InventoryInner({
             }}
           >
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>
-              โอนปลา #{selectedFish.tokenId} ({TIER_NAMES[selectedFish.tier]})
+              Send fish #{selectedFish.tokenId} ({TIER_NAMES[selectedFish.tier]})
             </div>
             <div style={{ fontSize: 13, color: "#93c5fd", marginBottom: 12 }}>
-              น้ำหนัก {formatWeight(selectedFish.weightGrams)} · ส่งธุรกรรม ERC-721 transferFrom บนเชน
+              Weight {formatWeight(selectedFish.weightGrams)} · ERC-721 transfer
             </div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
-              ที่อยู่กระเป๋าเพื่อน (0x...)
+              Friend's address (0x...)
             </label>
             <input
               type="text"
@@ -587,7 +587,7 @@ function InventoryInner({
                   cursor: "pointer",
                 }}
               >
-                ยกเลิก
+                Cancel
               </button>
               <button
                 type="button"
@@ -604,7 +604,7 @@ function InventoryInner({
                   opacity: transferring || !toAddress.trim() ? 0.6 : 1,
                 }}
               >
-                {transferring ? "กำลังยืนยันในกระเป๋า..." : "ยืนยันโอนปลา"}
+                {transferring ? "Confirm in wallet..." : "Confirm transfer"}
               </button>
             </div>
           </div>

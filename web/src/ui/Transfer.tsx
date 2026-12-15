@@ -29,7 +29,7 @@ export default function Transfer({ fish, game, onBack, onDone }: { fish: FishIte
       await game.fish.transferFish(to.trim().toLowerCase(), fish.tokenId)
       setSent(true)
     } catch (e) {
-      setMsg(isUserRejectedError(e) ? { cancel: true, text: 'Cancelled, no problem. The fish is still yours.' } : { cancel: false, text: toFriendlyWeb3Error(e).message })
+      setMsg(isUserRejectedError(e) ? { cancel: true, text: 'Cancelled. The fish is still yours.' } : { cancel: false, text: toFriendlyWeb3Error(e).message })
     }
     setBusy(false)
   }
@@ -57,9 +57,9 @@ export default function Transfer({ fish, game, onBack, onDone }: { fish: FishIte
           </div>
         ) : (
           <>
-            <div className="tm">Pick a friend from the room, or paste an address</div>
+            <div className="tm">Pick a friend or paste an address</div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              {mates.length === 0 && <span className="tm">No friends from the last room. Paste an address below.</span>}
+              {mates.length === 0 && <span className="tm">No friends found. Paste an address.</span>}
               {mates.map((m) => (
                 <button key={m.address} className={`chip${to.toLowerCase() === m.address ? ' on' : ''}`} style={{ minHeight: 44 }} onClick={() => { sfx.click(); setTo(m.address) }}>
                   {m.name.toUpperCase()} · {shortAddr(m.address)}
@@ -68,11 +68,11 @@ export default function Transfer({ fish, game, onBack, onDone }: { fish: FishIte
             </div>
             <input className="c" aria-label="Recipient address" placeholder="0x…" spellCheck={false} autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)}
               style={{ fontFamily: 'monospace', fontSize: 15, padding: 12, width: '100%', boxSizing: 'border-box' }} />
-            <div className="c" style={{ background: '#f4dcb4' }}><b>Transfers cannot be undone</b><div className="t">Double-check the address before you confirm</div></div>
+            <div className="c" style={{ background: '#f4dcb4' }}><b>Transfers cannot be undone</b><div className="t">Check the address first</div></div>
             {msg && <div role="alert" style={{ color: msg.cancel ? '#9fc9c4' : '#ffb4a2', fontSize: 14 }}>{msg.text}</div>}
-            {to && !valid && <div style={{ color: '#ffb4a2', fontSize: 14 }}>The address must start with 0x followed by 40 characters, and cannot be your own</div>}
+            {to && !valid && <div style={{ color: '#ffb4a2', fontSize: 14 }}>0x + 40 characters, not your own</div>}
             <button className="b g" disabled={!valid || busy} style={{ minHeight: 56, fontSize: 20 }} onClick={go}>{busy ? 'Confirm in your wallet...' : 'Confirm transfer in wallet'}</button>
-            <div className="tm">If you cancel in your wallet, the fish stays with you</div>
+            <div className="tm">Cancel anytime in your wallet</div>
           </>
         )}
       </div>

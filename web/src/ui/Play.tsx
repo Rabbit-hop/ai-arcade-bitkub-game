@@ -13,11 +13,11 @@ import CaughtScene from './scenes/CaughtScene'
 import MysteryFish from './scenes/MysteryFish'
 
 const REASON: Record<EscapeReason, { head: string; sub: string }> = {
-  wrong: { head: 'Wrong answer', sub: 'The server checked it and the answer was wrong. No harm done, cast again right away.' },
-  timeout: { head: 'Time is up', sub: 'Not answered within 10 seconds, so it got away. No harm done, cast again right away.' },
-  late: { head: 'Too slow', sub: 'Correct, but after the time limit, so the fish got away. Cast again right away.' },
-  closed: { head: 'Not counted', sub: 'The round ended or the bucket is full, so this fish does not count.' },
-  network: { head: 'Network error', sub: 'Your answer could not be sent, so the fish got away. Cast again.' },
+  wrong: { head: 'Wrong answer', sub: 'Cast again.' },
+  timeout: { head: 'Time is up', sub: 'It got away. Cast again.' },
+  late: { head: 'Too slow', sub: 'Correct, but too late. Cast again.' },
+  closed: { head: 'Not counted', sub: 'Round over or bucket full.' },
+  network: { head: 'Network error', sub: 'Answer not sent. Cast again.' },
 }
 
 const demo = MOCK && new URLSearchParams(location.search).has('demo') // demo shortcut only with ?demo=1
@@ -173,7 +173,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
         </>
       )}
 
-      {error && <div className="a chip" role="status" style={{ left: 240, top: 62, background: '#c8372d' }}>Reconnecting to the room... retrying every 1.5 s</div>}
+      {error && <div className="a chip" role="status" style={{ left: 240, top: 62, background: '#c8372d' }}>Reconnecting...</div>}
 
       {/* 05 cast */}
       {phase === 'casting' && <div className="a chip" style={{ left: 330, bottom: 14, minHeight: 44, cursor: 'default' }}>Casting...</div>}
@@ -192,12 +192,12 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
             {memorizing ? (
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <div style={{ fontSize: 40, letterSpacing: 6 }}>{puzzle.reveal!.items.join(' ')}</div>
-                <b style={{ fontSize: 20, fontFamily: "'Noto Sans Thai',sans-serif" }}>จำลำดับให้ดี!</b>
+                <b style={{ fontSize: 20, fontFamily: "'Noto Sans Thai',sans-serif" }}>Memorize the order!</b>
               </div>
             ) : (
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'pre-line', fontSize: puzzle.question.length > 14 ? 26 : 48, fontWeight: 700, fontFamily: "'Noto Sans Thai',sans-serif" }}>{puzzle.question}</div>
             )}
-            <div className="t">The server checks your answer. No skipping.</div>
+            <div className="t">Answers are checked by the server.</div>
           </div>
           <div className="a" style={{ left: 410, top: 66, width: 394, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 14 }}>
             {puzzle.options.map((o, i) => (
@@ -218,7 +218,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
           <h1 className="h" style={{ fontSize: 30, color: '#3a2216', textShadow: '0 2px 0 #f4dcb4' }}>{phase === 'bucketFull' ? 'Bucket full!' : 'Fish on!'}</h1>
           <div style={{ background: '#10262b', border: '3px solid #3a2216', padding: '6px 20px' }}><MysteryFish w={110} /></div>
           <b style={{ fontSize: 19 }}>Mystery fish +1 · Bucket {shown} / {MAX_CATCHES}</b>
-          <div className="t">{phase === 'bucketFull' ? 'Bucket full. No more fish this round. Wait for the round to end, then claim.' : 'Species and weight are revealed when you claim.'}</div>
+          <div className="t">{phase === 'bucketFull' ? 'Bucket full. Claim after the round.' : 'Species and weight are revealed when you claim.'}</div>
           <div className="row" style={{ width: '100%' }}>
             {phase === 'caught' && <button className="b" style={{ flex: 1, minHeight: 52 }} onClick={() => loop.cast()}>Keep fishing</button>}
             {phase === 'bucketFull' && <div className="b m" style={{ flex: 1, minHeight: 48, cursor: 'default' }}>Round ends in {room?.endsAt ? fmtClock(left) : ''}</div>}
@@ -248,7 +248,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
         </>
       )}
       {banner && <Banner text={banner.text} color={banner.color} />}
-      {phase === 'over' && <div className="a chip" style={{ left: 340, top: 180 }}>Round over. Heading to results...</div>}
+      {phase === 'over' && <div className="a chip" style={{ left: 340, top: 180 }}>Round over...</div>}
     </>
   )
 }

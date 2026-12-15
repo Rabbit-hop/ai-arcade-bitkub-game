@@ -50,7 +50,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
           </div>
         ))}
         {!settled && <div role="status" style={{ color: '#f2c14e' }}>{error ? 'Cannot reach the server. Retrying...' : 'Waiting for the server to finalize...'}</div>}
-        {!solo && <div className="tm">Tie-break: whoever caught their last fish first wins</div>}
+        {!solo && <div className="tm">Tie-break: earliest last catch wins</div>}
       </div>
 
       <div className="a col" style={{ left: 16, bottom: 12, width: 440, gap: 4 }}>
@@ -73,7 +73,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
           ))}
         </div>
         {mine > 6 && <div className="t">+ {mine - 6} more</div>}
-        <div className="t">{mine > 0 ? `${mine} still mystery fish. Claim them to roll species and weight on-chain.` : 'No fish this round, nothing to claim. Try another round.'}</div>
+        <div className="t">{mine > 0 ? `${mine} still mystery fish. Claim them to roll species and weight on-chain.` : 'No fish this round.'}</div>
         <div style={{ flex: 1 }} />
         <button className="b g" disabled={mine < 1 || !settled} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
           {!settled ? 'Waiting for results...' : mine > 0 ? 'Claim fish · 1 transaction' : 'No fish to claim'}

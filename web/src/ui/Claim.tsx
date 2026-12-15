@@ -10,9 +10,9 @@ import Backdrop from './Backdrop'
 
 const STEPS = [
   ['Get a ticket from the server', 'Automatic, no message signing'],
-  ['Confirm the claim in your wallet', 'Legacy transaction · gas read from the chain'],
+  ['Confirm the claim in your wallet', 'Legacy tx · live gas'],
   ['Wait for 2 blocks', 'A few seconds'],
-  ['Reveal species and weight', 'Anyone can call it; the game does it for you'],
+  ['Reveal species and weight', 'The game sends it for you'],
 ]
 const RATE_WAIT_S = 12
 
@@ -65,9 +65,9 @@ export default function Claim({ code, count, game, onBack, onNeedWallet, onRevea
     } catch (e) {
       if (!alive.current) return
       const f = toFriendlyWeb3Error(e)
-      if (isUserRejectedError(e)) setMsg({ kind: 'cancel', text: 'Cancelled, no problem. Nothing was charged. You can try again.' })
+      if (isUserRejectedError(e)) setMsg({ kind: 'cancel', text: 'Cancelled. Nothing was charged.' })
       else if (isRateLimitError(e)) { setMsg({ kind: 'rate', text: `Network is slow. Wait and retry in ${RATE_WAIT_S} seconds` }); setWait(RATE_WAIT_S) }
-      else if (/expired|หมดอายุ/i.test(f.message + String(e))) setMsg({ kind: 'expired', text: 'Ticket expired. Request a new one. Your fish are safe.' })
+      else if (/expired|หมดอายุ/i.test(f.message + String(e))) setMsg({ kind: 'expired', text: 'Ticket expired. Get a new one.' })
       else setMsg({ kind: 'error', text: f.message })
       setP(0)
       setBusy(false)
@@ -100,7 +100,7 @@ export default function Claim({ code, count, game, onBack, onNeedWallet, onRevea
         <b style={{ fontSize: 18 }}>Details</b>
         <div className="t">Server ticket: {count} fish{secLeft !== null && ` · expires in ${fmtClock(secLeft * 1000)}`}</div>
         <div className="t">No message signing. Just one claim transaction.</div>
-        {!game.chainOk && game.address && <div className="t" style={{ color: '#a3261d' }}>Your wallet is on a different network. We will switch it to KUB before claiming.</div>}
+        {!game.chainOk && game.address && <div className="t" style={{ color: '#a3261d' }}>Wrong network. We'll switch to KUB.</div>}
         {txs.claim && <a className="t" style={{ fontFamily: 'monospace' }} href={game.txUrl(txs.claim)} target="_blank" rel="noreferrer">tx {txs.claim.slice(0, 6)}…{txs.claim.slice(-4)} ↗ KubScan</a>}
         {msg && <div role="alert" className="t" style={{ color: msg.kind === 'cancel' ? '#1c5e8a' : '#a3261d' }}>{msg.text}</div>}
       </div>

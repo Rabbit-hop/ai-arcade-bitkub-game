@@ -28,8 +28,8 @@ export default function RotateGuard() {
           <div style={{ position: 'absolute', left: 8, top: 36, width: 104, height: 48, border: '5px solid #f2c14e', transform: 'translateY(40px)' }} />
         </div>
         <h1 className="h" style={{ fontSize: 30, color: '#f2c14e' }}>Rotate your phone to landscape</h1>
-        <div style={{ fontSize: 18 }}>KUB Cast is designed for landscape so you can see the fish and the puzzle.</div>
-        <div className="tm">Rotate back and the game picks up where you left off</div>
+        <div style={{ fontSize: 18 }}>KUB Cast plays in landscape.</div>
+        <div className="tm">Your game is saved.</div>
       </div>
     </div>
   )

@@ -70,7 +70,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, autoSolo,
           </>
         )}
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · Try again</div>
-          : <div className="tm">{address ? 'Wallet connected. Ready to play' : 'Connect a wallet before creating a room or playing (no message signing)'}</div>}
+          : <div className="tm">{address ? 'Wallet connected. Ready to play' : 'Connect a wallet to play (no signing)'}</div>}
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <span className="chip">2–4 players</span><span className="chip">3 min per round</span><span className="chip">KUB Mainnet</span>
         </div>

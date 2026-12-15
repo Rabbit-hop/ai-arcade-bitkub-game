@@ -82,7 +82,6 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
               <>
                 <div className="t">Desktop: pick a wallet installed in your browser (detected automatically)</div>
                 <div className="t">Phone: open the KUB Wallet app and scan the QR (WalletConnect v2), or open the app directly</div>
-                <div className="t">Your wallet only pops up when you claim or transfer fish.</div>
                 {game.walletError && <div role="alert" style={{ color: '#a3261d', fontSize: 14 }}>{game.walletError}</div>}
               </>
             )}
