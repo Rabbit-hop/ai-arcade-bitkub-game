@@ -5,6 +5,12 @@ Home → (Wallet 02, required) → Room 03 / Solo → Waiting 04 → Play 05–0
 Extras: States 14 (`?screen=states`), RotateGuard 16 (portrait phone overlay), desktop 15 = same screens scaled by Stage + keyboard hints (Space cast, 1–4 answer).
 Mock mode: `VITE_MOCK_API=1 pnpm dev` (`?round=20` for a 20 s round). Real: `pnpm api` + `VITE_MOCK_API=0` + deployed address in shared/addresses.json.
 
+## Solana bonus (+250)
+- `web/src/solana/index.ts`: connect Phantom / Solflare (window provider), then write a Memo transaction (`KUBCAST|room|fish|rank|kub=<KUB address>|t`) on Solana (default devnet, `VITE_SOLANA_CLUSTER`).
+- UI: Wallet screen has a Solana card; Round-end screen has "บันทึกผลรอบบน Solana". The explorer link is the "Solana proof" for the submission form.
+- Mock mode fakes the signature (labelled "จำลอง"); only a real Phantom/Solflare run produces a real proof.
+- NOT tested with a real Phantom/Solflare or real devnet SOL.
+
 ## Tested
 - `npx tsc -b` passes; `vite build` passes.
 

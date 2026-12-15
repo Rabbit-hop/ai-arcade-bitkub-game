@@ -1,5 +1,5 @@
 // Screen 01 · หน้าแรก (design: Main.dc.html)
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoom } from '../lib/api'
 import { playerName } from './session'
 import { unlockAudio, sfx } from '../game/audio'
@@ -9,21 +9,23 @@ import HomeScene from './scenes/HomeScene'
 interface Props {
   onSolo: (code: string) => void
   onRoom: (mode: 'create' | 'join') => void
-  onWallet: () => void
+  onWallet: (thenSolo?: boolean) => void
+  /** player already chose "solo" before being sent to connect a wallet: start it now */
+  autoSolo?: boolean
   onCollection: () => void
   /** wallet address (lower-case) or null: required before any room action */
   address: string | null
 }
 
-export default function Home({ onSolo, onRoom, onWallet, onCollection, address }: Props) {
-  const [picking, setPicking] = useState(false)
+export default function Home({ onSolo, onRoom, onWallet, onCollection, autoSolo, address }: Props) {
+  const [picking, setPicking] = useState(!!autoSolo)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
   async function solo() {
     unlockAudio()
     sfx.click()
-    if (!address) return onWallet()
+    if (!address) return onWallet(true)
     setBusy(true)
     setErr(null)
     try {
@@ -34,6 +36,15 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, address }
       setBusy(false)
     }
   }
+
+  const auto = useRef(false)
+  useEffect(() => {
+    if (autoSolo && address && !auto.current) {
+      auto.current = true
+      void solo()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSolo, address])
 
   return (
     <>
@@ -62,7 +73,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, address }
         </div>
       </div>
       {address && <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>คลังปลา</button>}
-      <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={onWallet}>
+      <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={() => onWallet()}>
         {address ? shortAddr(address) : 'เชื่อม Wallet'}
       </button>
     </>

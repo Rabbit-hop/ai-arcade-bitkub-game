@@ -19,7 +19,7 @@ import RotateGuard from './ui/RotateGuard'
 import { useGame } from './ui/useGame'
 
 type Screen =
-  | { name: 'home' }
+  | { name: 'home'; autoSolo?: boolean }
   | { name: 'wallet'; back: Screen }
   | { name: 'room'; code?: string }
   | { name: 'waiting'; code: string; size: number }
@@ -56,7 +56,7 @@ export default function App() {
     <>
       <Stage>
         {s.name === 'home' && (
-          <Home address={game.address} onSolo={(code) => go({ name: 'play', code })} onRoom={() => go({ name: 'room' })} onWallet={toWallet({ name: 'home' })} onCollection={() => go({ name: 'collection' })} />
+          <Home address={game.address} onSolo={(code) => go({ name: 'play', code })} onRoom={() => go({ name: 'room' })} onWallet={(thenSolo) => go({ name: 'wallet', back: { name: 'home', autoSolo: thenSolo } })} autoSolo={s.autoSolo} onCollection={() => go({ name: 'collection' })} />
         )}
         {s.name === 'wallet' && <Wallet game={game} onBack={home} onDone={() => go(s.back)} />}
         {s.name === 'room' && (

@@ -56,6 +56,15 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
     if (finished) onFinished()
   }, [finished, onFinished])
 
+  // the clock ran out but the server could not confirm (network down): go to the results screen anyway.
+  // It keeps polling and only unlocks "claim" once the server says the room is finished.
+  const clockOver = !!room?.endsAt && msLeft() === 0
+  useEffect(() => {
+    if (!clockOver || finished) return
+    const t = setTimeout(onFinished, 3000)
+    return () => clearTimeout(t)
+  }, [clockOver, finished, onFinished])
+
   // sounds
   useEffect(() => {
     if (phase === 'casting') sfx.cast()
@@ -121,7 +130,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
       {error && <div className="a chip" role="status" style={{ left: 240, top: 62, background: '#c8372d' }}>เชื่อมต่อห้องใหม่... ลองต่อทุก 1.5 วินาที</div>}
 
       {/* 05 cast */}
-      {phase === 'casting' && <div className="a chip" style={{ left: 12, bottom: 14 }}>กำลังเหวี่ยงเบ็ด...</div>}
+      {phase === 'casting' && <div className="a chip" style={{ left: 330, bottom: 14, minHeight: 44, cursor: 'default' }}>กำลังเหวี่ยงเบ็ด...</div>}
 
       {/* 06 puzzle */}
       {inPuzzle && puzzle && (

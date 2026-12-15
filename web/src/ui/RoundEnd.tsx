@@ -18,6 +18,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
   const winner = players[0]
   const iWon = !!winner && winner.catches > 0 && winner.address === address
   const solo = players.length <= 1
+  const settled = room?.status === 'finished'
   const sol = useSolana()
   const [proof, setProof] = useState<Proof | null>(null)
   const rank = Math.max(1, players.findIndex((p) => p.address === address) + 1)
@@ -48,7 +49,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
             <b style={{ fontSize: 22 }}>{p.catches} ตัว</b>
           </div>
         ))}
-        {error && !room && <div role="alert" style={{ color: '#ffb4a2' }}>โหลดผลไม่ได้ กำลังลองใหม่...</div>}
+        {!settled && <div role="status" style={{ color: '#f2c14e' }}>{error ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่...' : 'กำลังรอเซิร์ฟเวอร์สรุปผล...'}</div>}
         {!solo && <div className="tm">เสมอกัน: ใครตกปลาตัวสุดท้ายก่อนชนะ</div>}
       </div>
 
@@ -74,8 +75,8 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
         {mine > 6 && <div className="t">+ อีก {mine - 6} ตัว</div>}
         <div className="t">{mine > 0 ? `${mine} ตัว ยังเป็นปลาปริศนา กดรับปลาเพื่อสุ่มชนิดและน้ำหนักบนเชน` : 'รอบนี้ไม่ได้ปลา ไม่มีอะไรให้รับ ลองแข่งอีกรอบ'}</div>
         <div style={{ flex: 1 }} />
-        <button className="b g" disabled={mine < 1} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
-          {mine > 0 ? 'รับปลา · 1 ธุรกรรม' : 'ไม่มีปลาให้รับ'}
+        <button className="b g" disabled={mine < 1 || !settled} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
+          {!settled ? 'รอสรุปผล...' : mine > 0 ? 'รับปลา · 1 ธุรกรรม' : 'ไม่มีปลาให้รับ'}
         </button>
         <button className="b m" style={{ minHeight: 44, fontSize: 15 }} onClick={() => { sfx.click(); onAgain() }}>แข่งอีกรอบ</button>
       </div>
