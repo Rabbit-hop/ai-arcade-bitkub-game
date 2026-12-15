@@ -8,3 +8,6 @@ contracts/entropy/
 web/src/lib/durian-entropy.*
 .vercel/
 dist/
+
+# Cozy Fishing asset pack (shubibubi): license forbids redistribution, never commit it
+web/public/assets/cozy-fishing/

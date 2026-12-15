@@ -1,0 +1,20 @@
+/* Pixel-art kit from the Claude Design mockup "KUB CAST — User Journey Mockup" (wood + teal palette). B owns this file. */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0a1a1d}
+.r{position:relative;overflow:hidden;background:#10262b;color:#f3e6c8;font:400 16px/1.35 'Pixelify Sans','Noto Sans Thai',sans-serif;transform-origin:center center;flex:none}
+.row{display:flex;align-items:center;gap:10px}.col{display:flex;flex-direction:column;gap:10px}
+.a{position:absolute}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 16px;border:3px solid #3a2216;box-shadow:inset 0 3px 0 #ffffff40,inset 0 -3px 0 #00000026,0 4px 0 #1b100a;background:#f2c14e;color:#2b1810;font:600 18px/1.2 'Pixelify Sans','Noto Sans Thai',sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.b:hover{filter:brightness(1.08)}.b:active{transform:translateY(3px)}
+.b.m{background:#e9c79a}.b.g{background:#8fcf6a}.b.k{background:#e0694f}
+.b:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.c{background:#e9c79a repeating-linear-gradient(0deg,transparent 0 21px,#d4b085 21px 24px);color:#2b1810;border:3px solid #3a2216;box-shadow:inset 0 3px 0 #ffffff40,0 4px 0 #1b100a;padding:8px 12px}
+.d{background:#6b4430 repeating-linear-gradient(0deg,transparent 0 21px,#5a3724 21px 24px);color:#f3e6c8;border:3px solid #3a2216;box-shadow:inset 0 3px 0 #ffffff26,0 4px 0 #1b100a;padding:8px 12px}
+.d .tm{color:#f0dcb0}
+.t{font-size:14px;color:#6b4430}.tm{font-size:14px;color:#9fc9c4}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:#14343a;color:#f3e6c8;border:2px solid #8a5538;font:400 14px 'Pixelify Sans','Noto Sans Thai',sans-serif;text-decoration:none;min-height:32px;cursor:pointer}
+.chip.on{background:#f2c14e;color:#3a2216}
+.h{margin:0;font-size:26px;font-weight:600;line-height:1.1;color:#f3e6c8;text-shadow:0 3px 0 #10262b}
+.tag{display:inline-block;padding:1px 8px;background:#8fcf6a;color:#2b1810;font-size:13px;border:2px solid #3a2216;white-space:nowrap}
+.ic{width:34px;height:34px;border:3px solid #3a2216;flex:none}
+.codebox{width:46px;height:52px;border:3px solid #3a2216;background:#f4dcb4;text-align:center;line-height:46px;font-size:26px;font-weight:600}
+.codeinput{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}

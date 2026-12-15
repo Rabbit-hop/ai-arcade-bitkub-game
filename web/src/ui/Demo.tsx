@@ -5,9 +5,7 @@ import { useRoom } from '../game/useRoom'
 import { useCastLoop } from '../game/useCastLoop'
 import { sfx, unlockAudio } from '../game/audio'
 
-const ME = '0x000000000000000000000000000000000000dEaD'.toLowerCase()
-
-function Game({ code }: { code: string }) {
+export function Game({ code, player: ME }: { code: string; player: string }) {
   const { room, error, msLeft } = useRoom(code)
   const mine = room?.players.find((p) => p.address === ME)
   const loop = useCastLoop({
@@ -56,13 +54,14 @@ function Game({ code }: { code: string }) {
   )
 }
 
+const DEMO = '0x000000000000000000000000000000000000dead'
 export default function Demo() {
   const [code, setCode] = useState<string | null>(null)
-  return code ? <Game code={code} /> : (
+  return code ? <Game code={code} player={DEMO} /> : (
     <div style={{ padding: 16 }}>
       <button style={{ fontSize: 24, padding: 16 }} onClick={async () => {
         unlockAudio()
-        setCode((await createRoom({ player: ME, name: 'ฉัน', solo: true })).code)
+        setCode((await createRoom({ player: DEMO, name: 'ฉัน', solo: true })).code)
       }}>เล่นคนเดียว (mock)</button>
     </div>
   )
