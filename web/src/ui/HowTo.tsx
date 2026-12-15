@@ -1,4 +1,4 @@
-// Screen 01b · วิธีเล่น (design: L01b_HowTo.dc.html)
+// Screen 01b · How to play (design: L01b_HowTo.dc.html)
 import { useState } from 'react'
 import { startSolo, errText } from './actions'
 import { Bg, Header } from './parts'
@@ -8,24 +8,25 @@ import HowToIcon2 from './scenes/HowToIcon2'
 import HowToIcon3 from './scenes/HowToIcon3'
 
 const STEPS = [
-  { n: 1, title: 'เหวี่ยงเบ็ด', text: 'กดปุ่มเหวี่ยงเบ็ด แล้วรอปลากินเบ็ด', icon: <HowToIcon1 /> },
-  { n: 2, title: 'ตอบปริศนา', text: 'โจทย์เลขสั้น ๆ 4 ตัวเลือก ตอบถูกภายใน 10 วินาทีถึงจะได้ปลา', icon: <HowToIcon2 /> },
-  { n: 3, title: 'รับปลาเป็น NFT', text: 'จบรอบ 3 นาที ใครได้ปลามากสุดชนะ แล้วกดรับปลาเข้าคลัง', icon: <HowToIcon3 /> },
+  { n: 1, title: 'Cast', text: 'Press Cast (or Space) and wait for a fish to bite.', icon: <HowToIcon1 /> },
+  { n: 2, title: 'Solve', text: '4 answers, 10 seconds. Answer right to land the fish (keys 1–4).', icon: <HowToIcon2 /> },
+  { n: 3, title: 'Claim', text: '3-minute round. Most fish wins. Claim your fish as NFTs (max 10).', icon: <HowToIcon3 /> },
 ]
 
-export default function HowTo({ me, onBack, onSolo }: { me: string; onBack: () => void; onSolo: (code: string) => void }) {
+export default function HowTo({ me, onBack, onSolo, onWallet }: { me: string | null; onBack: () => void; onSolo: (code: string) => void; onWallet: () => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
   async function start() {
     unlockAudio()
     sfx.click()
+    if (!me) return onWallet() // a wallet is needed to play; solo starts by itself after connecting
     setBusy(true)
     setErr(null)
     try {
       onSolo(await startSolo(me))
     } catch (e) {
-      setErr(errText(e, 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'))
+      setErr(errText(e, 'Cannot reach the server'))
       setBusy(false)
     }
   }
@@ -33,7 +34,7 @@ export default function HowTo({ me, onBack, onSolo }: { me: string; onBack: () =
   return (
     <>
       <Bg />
-      <Header title="วิธีเล่น" onBack={onBack} />
+      <Header title="How to play" onBack={onBack} backLabel="◀ Back" />
       <div className="a row" style={{ left: 16, right: 16, top: 62, gap: 12, alignItems: 'stretch' }}>
         {STEPS.map((s) => (
           <div key={s.n} className="c col" style={{ flex: 1, gap: 6, alignItems: 'center', textAlign: 'center', padding: '10px 12px' }}>
@@ -47,10 +48,10 @@ export default function HowTo({ me, onBack, onSolo }: { me: string; onBack: () =
         ))}
       </div>
       <div className="a tm" style={{ left: 16, right: 16, top: 296, textAlign: 'center' }}>
-        {err ? <span role="alert" style={{ color: '#ffb4a2' }}>{err} · ลองอีกครั้ง</span> : 'เล่นกับเพื่อน 2–4 คนได้ หรือเล่นคนเดียวก็ได้'}
+        {err ? <span role="alert" style={{ color: '#ffb4a2' }}>{err} · Try again</span> : 'Play with 2–4 friends, or play solo.'}
       </div>
       <button className="a b" style={{ left: 16, right: 16, bottom: 14, minHeight: 52, fontSize: 21 }} disabled={busy} onClick={start}>
-        {busy ? 'กำลังเตรียมห้อง...' : 'เข้าใจแล้ว เริ่มเล่น'}
+        {busy ? 'Preparing room...' : me ? 'Got it. Play solo' : 'Got it. Connect a wallet to play'}
       </button>
     </>
   )

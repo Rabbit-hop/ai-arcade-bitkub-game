@@ -15,11 +15,12 @@ interface Props {
   autoSolo?: boolean
   onCollection: () => void
   onShop: () => void
+  onHowTo: () => void
   /** wallet address (lower-case) or null: required before any room action */
   address: string | null
 }
 
-export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, autoSolo, address }: Props) {
+export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, onHowTo, autoSolo, address }: Props) {
   const [muted, setMutedState] = useState(isMuted())
   const [picking, setPicking] = useState(!!autoSolo)
   const [busy, setBusy] = useState(false)
@@ -81,9 +82,10 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, a
           ))}
         </div>
       </div>
-      {address && <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
-      {address && <button className="a chip" style={{ right: 16, top: 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onShop() }}>Bait shop</button>}
-      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address ? 170 : 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
+      <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onHowTo() }}>How to play</button>
+      {address && <button className="a chip" style={{ right: 16, top: 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
+      {address && <button className="a chip" style={{ right: 16, top: 170, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onShop() }}>Bait shop</button>}
+      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address ? 222 : 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
       <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={() => onWallet()}>
         {address ? shortAddr(address) : 'Connect Wallet'}
       </button>

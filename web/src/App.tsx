@@ -13,6 +13,7 @@ import Claim from './ui/Claim'
 import Reveal from './ui/Reveal'
 import Collection from './ui/Collection'
 import Shop from './ui/Shop'
+import HowTo from './ui/HowTo'
 import Transfer from './ui/Transfer'
 import States from './ui/States'
 import Gallery from './ui/Gallery'
@@ -30,6 +31,7 @@ type Screen =
   | { name: 'reveal'; fish: FishItem[]; tx?: string }
   | { name: 'collection' }
   | { name: 'shop' }
+  | { name: 'howto' }
   | { name: 'transfer'; fish: FishItem }
   | { name: 'states' }
 
@@ -50,7 +52,7 @@ export default function App() {
   if (preview === 'gallery') return <Stage><Gallery /></Stage>
 
   // every screen after Home needs a wallet; if it vanished (disconnect / reload) send the player to connect
-  const needsWallet = !['home', 'wallet', 'states', 'room'].includes(screen.name)
+  const needsWallet = !['home', 'wallet', 'states', 'room', 'howto'].includes(screen.name)
   const s: Screen = needsWallet && !game.address ? { name: 'wallet', back: screen } : screen
   const addr = game.address ?? ''
 
@@ -59,7 +61,7 @@ export default function App() {
       <Stage>
        <div key={s.name} className="a fade" style={{ left: 0, top: 0, width: 844, height: 390 }}>
         {s.name === 'home' && (
-          <Home address={game.address} onSolo={(code) => go({ name: 'play', code })} onRoom={() => go({ name: 'room' })} onWallet={(thenSolo) => go({ name: 'wallet', back: { name: 'home', autoSolo: thenSolo } })} autoSolo={s.autoSolo} onCollection={() => go({ name: 'collection' })} onShop={() => go({ name: 'shop' })} />
+          <Home address={game.address} onSolo={(code) => go({ name: 'play', code })} onRoom={() => go({ name: 'room' })} onWallet={(thenSolo) => go({ name: 'wallet', back: { name: 'home', autoSolo: thenSolo } })} autoSolo={s.autoSolo} onCollection={() => go({ name: 'collection' })} onShop={() => go({ name: 'shop' })} onHowTo={() => go({ name: 'howto' })} />
         )}
         {s.name === 'wallet' && <Wallet game={game} onBack={home} onDone={() => go(s.back)} />}
         {s.name === 'room' && (
@@ -80,6 +82,7 @@ export default function App() {
         )}
         {s.name === 'reveal' && <Reveal fish={s.fish} claimTx={s.tx} txUrl={game.txUrl} onInventory={() => go({ name: 'collection' })} />}
         {s.name === 'collection' && <Collection address={addr} load={game.fish.loadFish} onHome={home} onTransfer={(fish) => go({ name: 'transfer', fish })} />}
+        {s.name === 'howto' && <HowTo me={game.address} onBack={home} onSolo={(code) => go({ name: 'play', code })} onWallet={() => go({ name: 'wallet', back: { name: 'home', autoSolo: true } })} />}
         {s.name === 'shop' && <Shop game={game} onBack={home} />}
         {s.name === 'transfer' && <Transfer fish={s.fish} game={game} onBack={() => go({ name: 'collection' })} onDone={() => go({ name: 'collection' })} />}
         {s.name === 'states' && <States game={game} onBack={home} onWallet={toWallet({ name: 'home' })} onHome={home} />}
