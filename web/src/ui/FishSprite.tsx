@@ -14,5 +14,5 @@ export default function FishSprite({ tier, w = 84 }: { tier: number; w?: number 
         style={{ imageRendering: 'pixelated', objectFit: 'contain', display: 'block' }} onError={() => setPng(false)} />
     )
   }
-  return <FishArt color={st.color} w={w} />
+  return <FishArt tier={tier} w={w} />
 }
