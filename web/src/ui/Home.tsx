@@ -52,27 +52,32 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, autoSolo,
     <>
       <HomeScene />
       <Ripples />
-      <div className="a d" style={{ left: 24, top: 24, width: 360, height: 342, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="a d" style={{ left: 24, top: 24, width: 360, height: 342, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h1 style={{ animation: 'bob 2.6s ease-in-out infinite', margin: 0, fontSize: 54, lineHeight: 1, color: '#f2c14e', textShadow: '0 4px 0 #3a2216', fontWeight: 600 }}>KUB CAST</h1>
         <div style={{ fontSize: 17 }}>Fish, solve puzzles, beat your friends</div>
         {!picking ? (
           <button className="b" style={{ minHeight: 56, fontSize: 22 }} onClick={() => { unlockAudio(); sfx.click(); setPicking(true) }}>Start game</button>
         ) : (
           <>
-            <div className="tm">Choose a mode</div>
-            <button className="b" style={{ minHeight: 56, fontSize: 20 }} disabled={busy} onClick={solo}>
+            {/* Back sits on the same row as the label so the panel fits in the 390 px tall stage */}
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <button className="chip" style={{ minHeight: 40 }} onClick={() => { sfx.click(); setPicking(false) }}>◀ Back</button>
+              <span className="tm">Choose a mode</span>
+            </div>
+            <button className="b" style={{ minHeight: 50, fontSize: 20 }} disabled={busy} onClick={solo}>
               {busy ? 'Preparing room...' : 'Play solo'}
             </button>
-            <button className="b g" style={{ minHeight: 56, fontSize: 20 }} disabled={busy} onClick={() => { sfx.click(); onRoom('create') }}>
+            <button className="b g" style={{ minHeight: 50, fontSize: 20 }} disabled={busy} onClick={() => { sfx.click(); onRoom('create') }}>
               Multiplayer · create/join a room
             </button>
-            <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => { sfx.click(); setPicking(false) }}>◀ Back</button>
           </>
         )}
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · Try again</div>
           : <div className="tm">{address ? 'Wallet connected. Ready to play' : 'Connect a wallet to play (no signing)'}</div>}
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-          <span className="chip">2–4 players</span><span className="chip">3 min per round</span><span className="chip">KUB Mainnet</span>
+        <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+          {['2–4 players', '3 min per round', 'KUB Mainnet'].map((t) => (
+            <span key={t} className="chip" style={{ minHeight: 28, padding: '2px 8px', fontSize: 12, whiteSpace: 'nowrap' }}>{t}</span>
+          ))}
         </div>
       </div>
       {address && <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
