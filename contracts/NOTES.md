@@ -10,7 +10,8 @@ Last updated: 2026-12-15, after the testnet deploy.
 | KUB Mainnet (96) | not deployed yet | | |
 
 - Testnet deploy: legacy tx (type 0), gasPrice 30 gwei read from the chain, cost ~0.06 tKUB.
-- Ticket signer set in the constructor: `0x563E9bfABFf20Bc08a845226c9fFAdb7D0A99f3C` (address given by C; C holds the key).
+- Ticket signer: constructed with `0x563E9bfABFf20Bc08a845226c9fFAdb7D0A99f3C` (C's key, C has left and the key was not handed over). On 2026-12-15 15:19 the testnet signer was rotated with `setTicketSigner` (tx `0x8f287e8f4ca1ff19c27fe81984fac2fcf107c204b05d00e687283ce32c1a9420`) to the team-controlled key `0x7A1b786b8E82F2A1526A4B1f66D0B2804bcf9c64`. Its private key and `PUZZLE_SECRET` are only in `contracts/.env.signer` (git-ignored) and must be pasted into Vercel env vars, never into the repo or chat. The mainnet deploy uses this same new signer (`contracts/.env.mainnet`).
+- Checked: a ticket signed with the new key by C's `signCatchTicket` passes `claim` as a static call against the real testnet contract (no transaction sent).
 - Owner = the deployer wallet `0xD3A4569bB2CFb804dc3d5ff8f4cCe2D2ab5e47BA`. Its key is only in `contracts/.env` (git-ignored). Back it up outside the repo: without it nobody can call `setTicketSigner`.
 - `shared/addresses.json` and `shared/FishCatch.abi.json` are updated and pushed (testnet only).
 
