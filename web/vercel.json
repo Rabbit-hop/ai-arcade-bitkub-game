@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/puzzle/*.ts": {
+      "includeFiles": "api/_data/puzzles.json"
+    }
+  }
+}

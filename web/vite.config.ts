@@ -5,5 +5,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   // allow importing ../shared (the contract files shared by A, B and C)
-  server: { fs: { allow: ['..'] } },
+  // and proxy /api to local web/dev-server.ts during development
+  server: {
+    fs: { allow: ['..'] },
+    proxy: { '/api': 'http://localhost:3001' },
+  },
 })
