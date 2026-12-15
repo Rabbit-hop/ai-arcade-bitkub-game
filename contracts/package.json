@@ -1,0 +1,14 @@
+{
+  "name": "kub-cast-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile-check": "node ../tools/compile-check.js .",
+    "test": "echo \"A: write tests in contracts/test\" && exit 0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.0.2",
+    "ethers": "^6.13.0",
+    "solc": "0.8.24"
+  }
+}

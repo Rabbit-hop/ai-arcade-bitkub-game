@@ -1,0 +1,15 @@
+{
+  "_comment": "Person A fills this in after each deploy and tells the team. Person C reads it for env vars.",
+  "testnet": {
+    "chainId": 25925,
+    "FishCatch": null,
+    "deployBlock": null,
+    "ticketSigner": null
+  },
+  "mainnet": {
+    "chainId": 96,
+    "FishCatch": null,
+    "deployBlock": null,
+    "ticketSigner": null
+  }
+}

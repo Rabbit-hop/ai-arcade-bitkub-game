@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+artifacts/
+contracts/artifacts/
+contracts/entropy/
+web/src/lib/durian-entropy.*
+.vercel/
+dist/
