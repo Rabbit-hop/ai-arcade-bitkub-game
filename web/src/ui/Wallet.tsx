@@ -9,11 +9,14 @@ import { useSolana, CLUSTER } from '../solana'
 import type { Game } from './useGame'
 import Backdrop from './Backdrop'
 
+// Only list what can really connect on this build (decided by A): the QR / app option needs a Reown project id
+// (same check as C's modal: getReownProjectId in web3/chains.ts); browser extensions are detected by the modal itself.
+const HAS_REOWN = (import.meta.env.VITE_REOWN_PROJECT_ID || '').trim() !== ''
+// Solana is hidden unless the build sets VITE_SOLANA=1 (it was never tested; the game works fully on KUB only).
+const SHOW_SOL = import.meta.env.VITE_SOLANA === '1'
 const KUB_WALLETS = [
-  { name: 'KUB Wallet', note: 'Recommended · app or QR', color: '#8fcf6a', hot: true },
-  { name: 'MetaMask', note: 'Detected automatically if installed', color: '#f2c14e' },
-  { name: 'OKX Wallet', note: 'Detected automatically if installed', color: '#5fb4d9' },
-  { name: 'Rabby', note: 'Detected automatically if installed', color: '#c7a6e8' },
+  ...(HAS_REOWN ? [{ name: 'KUB Wallet', note: 'Phone: open the app or scan the QR', color: '#8fcf6a', hot: true }] : []),
+  { name: 'Browser wallet', note: 'MetaMask, OKX, Rabby... installed in this browser', color: '#f2c14e', hot: !HAS_REOWN },
 ]
 const SOL_WALLETS = [
   { name: 'Phantom', note: 'Detected automatically if installed', color: '#c7a6e8' },
@@ -53,15 +56,18 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
 
       <div className="a row" style={{ left: 16, right: 16, top: 58, gap: 8 }}>
         {tab('kub', 'KUB Chain · main (play and claim fish)', !!address)}
-        {tab('sol', `Solana · bonus (${CLUSTER})`, !!sol.address)}
+        {SHOW_SOL && tab('sol', `Solana · bonus (${CLUSTER})`, !!sol.address)}
       </div>
 
       {chain === 'kub' ? (
         <>
           <div className="a col" style={{ left: 16, top: 104, width: 410, gap: 6 }}>
-            <div className="tm">{MOCK ? 'Demo mode · mock wallet' : 'Supported wallets (pick one in the next window)'}</div>
+            <div className="tm">{MOCK ? 'Demo mode · mock wallet' : 'Tap a wallet to connect'}</div>
             {KUB_WALLETS.map((w) => (
-              <div key={w.name} className="c row" style={{ gap: 10, padding: '4px 10px', minHeight: 46, borderColor: w.hot ? '#e0694f' : undefined }}>
+              <div key={w.name} className="c row" role="button" tabIndex={0} aria-label={`Connect with ${w.name}`}
+                onClick={() => { if (!address) { sfx.click(); game.connect() } }}
+                onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !address) { e.preventDefault(); sfx.click(); game.connect() } }}
+                style={{ gap: 10, padding: '4px 10px', minHeight: 46, cursor: address ? 'default' : 'pointer', borderColor: w.hot ? '#e0694f' : undefined }}>
                 <span className="ic" style={{ background: w.color, width: 28, height: 28 }} />
                 <span style={{ flex: 1, lineHeight: 1.15 }}><b style={{ fontSize: 16 }}>{w.name}</b><br /><span className="t">{w.note}</span></span>
                 {w.hot && <span className="tag">Top pick</span>}
