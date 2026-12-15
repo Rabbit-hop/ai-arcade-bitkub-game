@@ -19,9 +19,11 @@ interface Props {
   onHowTo: () => void
   /** wallet address (lower-case) or null: required before any room action */
   address: string | null
+  /** playing without a wallet: no collection / shop, fish are not saved */
+  guest?: boolean
 }
 
-export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, onHowTo, autoSolo, address }: Props) {
+export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, onHowTo, autoSolo, address, guest }: Props) {
   const [muted, setMutedState] = useState(isMuted())
   const [picking, setPicking] = useState(!!autoSolo)
   const [busy, setBusy] = useState(false)
@@ -76,7 +78,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, o
           </>
         )}
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · Try again</div>
-          : <div className="tm">{address ? 'Wallet connected. Ready to play' : 'Connect a wallet to play (no signing)'}</div>}
+          : <div className="tm">{guest ? 'Playing as guest: fish are not saved. Connect a wallet to keep them' : address ? 'Wallet connected. Ready to play' : 'Connect a wallet, or play without one (no signing)'}</div>}
         <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
           {['2–4 players', '3 min per round', TARGET_CHAIN_ID === 96 ? 'KUB Mainnet' : 'KUB Testnet'].map((t) => (
             <span key={t} className="chip" style={{ minHeight: 28, padding: '2px 8px', fontSize: 12, whiteSpace: 'nowrap' }}>{t}</span>
@@ -84,11 +86,11 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, onShop, o
         </div>
       </div>
       <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onHowTo() }}>How to play</button>
-      {address && <button className="a chip" style={{ right: 16, top: 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
-      {address && <button className="a chip" style={{ right: 16, top: 170, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onShop() }}>Bait shop</button>}
-      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address ? 222 : 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
+      {address && !guest && <button className="a chip" style={{ right: 16, top: 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
+      {address && !guest && <button className="a chip" style={{ right: 16, top: 170, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onShop() }}>Bait shop</button>}
+      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address && !guest ? 222 : 118, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
       <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={() => onWallet()}>
-        {address ? shortAddr(address) : 'Connect Wallet'}
+        {guest ? 'Guest · Connect Wallet' : address ? shortAddr(address) : 'Connect Wallet'}
       </button>
     </>
   )

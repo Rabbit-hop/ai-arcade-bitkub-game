@@ -8,9 +8,9 @@ import { shortAddr } from '../game/fish'
 import Backdrop from './Backdrop'
 import MysteryFish from './scenes/MysteryFish'
 
-interface Props { code: string; address: string; onClaim: (count: number) => void; onAgain: () => void }
+interface Props { code: string; address: string; guest?: boolean; onConnect: () => void; onClaim: (count: number) => void; onAgain: () => void }
 
-export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
+export default function RoundEnd({ code, address, guest, onConnect, onClaim, onAgain }: Props) {
   const { room, error } = useRoom(code)
   const players = room?.players ?? []
   const me = players.find((p) => p.address === address)
@@ -53,7 +53,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
         {!solo && <div className="tm">Tie-break: earliest last catch wins</div>}
       </div>
 
-      <div className="a col" style={{ left: 16, bottom: 12, width: 440, gap: 4 }}>
+      {!guest && <div className="a col" style={{ left: 16, bottom: 12, width: 440, gap: 4 }}>
         {proof ? (
           <a className="chip" href={proof.url} target="_blank" rel="noreferrer" style={{ minHeight: 40, background: '#8fcf6a', color: '#2b1810', borderColor: '#3a2216' }}>
             ✓ Recorded on Solana {CLUSTER}{proof.mock ? ' (mock)' : ''} · {shortAddr(proof.signature)} ↗
@@ -64,7 +64,7 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
           </button>
         )}
         {sol.error && <div role="alert" style={{ color: '#ffb4a2', fontSize: 12 }}>{sol.error}</div>}
-      </div>
+      </div>}
       <div className="a c col" style={{ left: 480, top: 12, width: 348, height: 360, gap: 8 }}>
         <b style={{ fontSize: 20 }}>Your fish</b>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 }}>
@@ -75,9 +75,16 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
         {mine > 6 && <div className="t">+ {mine - 6} more</div>}
         <div className="t">{mine > 0 ? `${mine} still mystery fish. Claim them to roll species and weight on-chain.` : 'No fish this round.'}</div>
         <div style={{ flex: 1 }} />
-        <button className="b g" disabled={mine < 1 || !settled} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
-          {!settled ? 'Waiting for results...' : mine > 0 ? 'Claim fish · 1 transaction' : 'No fish to claim'}
-        </button>
+        {guest ? (
+          <>
+            <div className="t" role="status">You played as a guest, so these fish cannot be saved. Connect a wallet and play again to keep your catch.</div>
+            <button className="b g" style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onConnect() }}>Connect wallet</button>
+          </>
+        ) : (
+          <button className="b g" disabled={mine < 1 || !settled} style={{ minHeight: 56, fontSize: 20 }} onClick={() => { sfx.click(); onClaim(mine) }}>
+            {!settled ? 'Waiting for results...' : mine > 0 ? 'Claim fish · 1 transaction' : 'No fish to claim'}
+          </button>
+        )}
         <button className="b m" style={{ minHeight: 44, fontSize: 15 }} onClick={() => { sfx.click(); onAgain() }}>Play again</button>
       </div>
     </>

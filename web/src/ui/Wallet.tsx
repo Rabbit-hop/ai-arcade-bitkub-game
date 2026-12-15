@@ -25,7 +25,7 @@ const SOL_WALLETS = [
 
 type Chain = 'kub' | 'sol'
 
-export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone: () => void }) {
+export default function Wallet({ game, onBack, onDone, onGuest }: { game: Game; onBack: () => void; onDone: () => void; onGuest: () => void }) {
   const { address, chainOk } = game
   const sol = useSolana()
   const [chain, setChain] = useState<Chain>('kub')
@@ -99,7 +99,7 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
             {chip(!!address && chainOk, '3 Ready')}
           </div>
           <div className="a" style={{ left: 446, right: 16, bottom: 14 }}>
-            {!address ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); game.connect() }}>Connect KUB</button>
+            {!address ? <div className="col" style={{ gap: 6 }}><button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); game.connect() }}>Connect KUB</button><button className="b m" style={{ width: '100%', minHeight: 40, fontSize: 15 }} onClick={() => { sfx.click(); onGuest() }}>Play without wallet (fish won't be saved)</button></div>
               : !chainOk ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); void game.switchChain() }}>Switch to KUB</button>
               : <button className="b g" style={{ width: '100%' }} onClick={() => { sfx.click(); onDone() }}>Continue</button>}
           </div>

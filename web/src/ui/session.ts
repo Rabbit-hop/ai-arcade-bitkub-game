@@ -13,3 +13,17 @@ export function saveLastRoom(code: string, players: Mate[]) {
 export function loadLastRoom(): { code: string; players: Mate[] } | null {
   try { return JSON.parse(sessionStorage.getItem(LAST) ?? 'null') } catch { return null }
 }
+
+/** Address used when a player chooses to play WITHOUT a wallet. Random, per browser, never a real account:
+ *  guests can play but their fish cannot be saved (a ticket is only valid for the wallet that caught them). */
+export function guestAddress(): string {
+  const K = 'kubcast.guest'
+  try {
+    const have = localStorage.getItem(K)
+    if (have && /^0x[0-9a-f]{40}$/.test(have)) return have
+  } catch { /* private mode: fall through to a new one */ }
+  const b = crypto.getRandomValues(new Uint8Array(20))
+  const a = '0x' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  try { localStorage.setItem(K, a) } catch { /* private mode */ }
+  return a
+}
