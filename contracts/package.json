@@ -1,14 +1,21 @@
 {
   "name": "kub-cast-contracts",
   "version": "1.0.0",
-  "private": true,
+  "description": "",
+  "main": "index.js",
   "scripts": {
-    "compile-check": "node ../tools/compile-check.js .",
-    "test": "echo \"A: write tests in contracts/test\" && exit 0"
+    "test": "node ../tools/compile-check.js . && node --test test/FishCatch.test.js",
+    "compile": "node ../tools/compile-check.js .",
+    "deploy": "node --env-file=.env scripts/deploy.js"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
     "@openzeppelin/contracts": "5.0.2",
-    "ethers": "^6.13.0",
+    "ethers": "^6.17.0",
+    "ganache": "^7.9.2",
     "solc": "0.8.24"
-  }
+  },
+  "private": "true"
 }
