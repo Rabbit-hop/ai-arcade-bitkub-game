@@ -57,7 +57,7 @@ export default function Room({ initialCode = '', address, onNeedWallet, onBack, 
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
         <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ กลับ</button>
         <h1 className="h">ห้องเล่น</h1>
-        <button className="chip" style={{ minHeight: 44 }} onClick={onNeedWallet}>{address ? `Wallet ✓ ${shortAddr(address)}` : 'ต่อ Wallet ✕ ยังไม่ต่อ'}</button>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onNeedWallet}>{address ? `Wallet ✓ ${shortAddr(address)}` : 'เชื่อม Wallet ✕ ยังไม่เชื่อม'}</button>
       </div>
 
       <div className="a c col" style={{ left: 16, top: 66, width: 400, height: 252, gap: 10 }}>

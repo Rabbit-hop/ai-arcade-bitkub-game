@@ -1,8 +1,9 @@
-// Screen 02 · ต่อ Wallet (design: L02_Wallet.dc.html). C's modal does the real wallet picking / QR.
+// Screen 02 · เชื่อม Wallet (design: L02_Wallet.dc.html). C's modal does the real wallet picking / QR.
 import { useEffect, useRef } from 'react'
 import { MOCK } from '../lib/api'
 import { sfx } from '../game/audio'
 import { shortAddr } from '../game/fish'
+import { useSolana, CLUSTER } from '../solana'
 import type { Game } from './useGame'
 import Backdrop from './Backdrop'
 
@@ -15,6 +16,7 @@ const WALLETS = [
 
 export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone: () => void }) {
   const { address, chainOk } = game
+  const sol = useSolana()
   // continue by itself when the player has just finished connecting
   const hadAddress = useRef(address !== null)
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
       <Backdrop />
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
         <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ กลับ</button>
-        <h1 className="h">ต่อ Wallet</h1>
+        <h1 className="h">เชื่อม Wallet</h1>
         <span className="chip" style={{ cursor: 'default' }}>ไม่ต้องเซ็นข้อความ</span>
       </div>
 
@@ -44,8 +46,8 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
         ))}
       </div>
 
-      <div className="a c col" style={{ left: 446, top: 64, width: 382, height: 206, gap: 8 }}>
-        <b style={{ fontSize: 17 }}>{address ? 'เชื่อมต่อแล้ว' : 'วิธีต่อ'}</b>
+      <div className="a c col" style={{ left: 446, top: 64, width: 382, height: 152, gap: 6 }}>
+        <b style={{ fontSize: 17 }}>{address ? 'เชื่อมต่อแล้ว' : 'วิธีเชื่อม'}</b>
         {address ? (
           <>
             <div className="t" style={{ fontFamily: 'monospace', fontSize: 15 }}>{shortAddr(address)}</div>
@@ -63,8 +65,20 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
         )}
       </div>
 
-      <div className="a row" style={{ left: 446, top: 284, width: 382, gap: 6, flexWrap: 'wrap' }}>
-        {chip(!!address, `1 ต่อ ${address ? '✓' : ''}`)}
+      <div className="a c row" style={{ left: 446, top: 226, width: 382, gap: 10, padding: '4px 10px', minHeight: 48, boxSizing: 'border-box' }}>
+        <span className="ic" style={{ background: '#c7a6e8', width: 28, height: 28 }} />
+        <span style={{ flex: 1, lineHeight: 1.15 }}>
+          <b style={{ fontSize: 15 }}>Solana (โบนัส) · {CLUSTER}</b><br />
+          <span className="t" style={{ fontSize: 12, fontFamily: sol.address ? 'monospace' : undefined }}>
+            {sol.address ? shortAddr(sol.address) : sol.error ?? (sol.available ? 'บันทึกผลรอบเป็นหลักฐานบน Solana' : 'ติดตั้ง Phantom หรือ Solflare ก่อน')}
+          </span>
+        </span>
+        {sol.address
+          ? <button className="chip" style={{ minHeight: 36 }} onClick={() => { sfx.click(); void sol.disconnect() }}>ตัด</button>
+          : <button className="chip on" style={{ minHeight: 36 }} disabled={sol.busy || !sol.available} onClick={() => { sfx.click(); sol.connect().catch(() => {}) }}>{sol.busy ? '...' : 'เชื่อม Solana'}</button>}
+      </div>
+      <div className="a row" style={{ left: 446, top: 288, width: 382, gap: 6, flexWrap: 'wrap' }}>
+        {chip(!!address, `1 เชื่อม ${address ? '✓' : ''}`)}
         {chip(!!address && chainOk, `2 สลับเป็น KUB ${address && chainOk ? '✓' : ''}`)}
         {chip(!!address && chainOk, '3 พร้อม')}
       </div>

@@ -56,14 +56,14 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, address }
           </>
         )}
         {err ? <div style={{ fontSize: 14, color: '#ffb4a2' }} role="alert">{err} · ลองกดอีกครั้ง</div>
-          : <div className="tm">{address ? 'ต่อ Wallet แล้ว พร้อมเล่น' : 'ต้องต่อ Wallet ก่อนสร้างห้องหรือเล่น (ไม่ต้องเซ็นข้อความ)'}</div>}
+          : <div className="tm">{address ? 'เชื่อม Wallet แล้ว พร้อมเล่น' : 'ต้องเชื่อม Wallet ก่อนสร้างห้องหรือเล่น (ไม่ต้องเซ็นข้อความ)'}</div>}
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <span className="chip">2–4 คน</span><span className="chip">รอบละ 3 นาที</span><span className="chip">KUB Mainnet</span>
         </div>
       </div>
       {address && <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>คลังปลา</button>}
       <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={onWallet}>
-        {address ? shortAddr(address) : 'ต่อ Wallet'}
+        {address ? shortAddr(address) : 'เชื่อม Wallet'}
       </button>
     </>
   )

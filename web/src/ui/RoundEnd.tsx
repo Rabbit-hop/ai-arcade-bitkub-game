@@ -1,8 +1,10 @@
 // Screen 09 · จบรอบ (design: L09_RoundEnd.dc.html)
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRoom } from '../game/useRoom'
 import { sfx } from '../game/audio'
 import { saveLastRoom } from './session'
+import { useSolana, CLUSTER, type Proof } from '../solana'
+import { shortAddr } from '../game/fish'
 import Backdrop from './Backdrop'
 import MysteryFish from './scenes/MysteryFish'
 
@@ -16,6 +18,15 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
   const winner = players[0]
   const iWon = !!winner && winner.catches > 0 && winner.address === address
   const solo = players.length <= 1
+  const sol = useSolana()
+  const [proof, setProof] = useState<Proof | null>(null)
+  const rank = Math.max(1, players.findIndex((p) => p.address === address) + 1)
+  async function writeProof() {
+    sfx.click()
+    try {
+      setProof(await sol.writeProof({ room: code, fish: mine, rank, kubAddress: address }))
+    } catch { /* the message is shown from sol.error */ }
+  }
 
   useEffect(() => {
     if (room) saveLastRoom(code, room.players.map((p) => ({ address: p.address, name: p.name })))
@@ -41,6 +52,18 @@ export default function RoundEnd({ code, address, onClaim, onAgain }: Props) {
         {!solo && <div className="tm">เสมอกัน: ใครตกปลาตัวสุดท้ายก่อนชนะ</div>}
       </div>
 
+      <div className="a col" style={{ left: 16, bottom: 12, width: 440, gap: 4 }}>
+        {proof ? (
+          <a className="chip" href={proof.url} target="_blank" rel="noreferrer" style={{ minHeight: 40, background: '#8fcf6a', color: '#2b1810', borderColor: '#3a2216' }}>
+            ✓ บันทึกบน Solana {CLUSTER}{proof.mock ? ' (จำลอง)' : ''} · {shortAddr(proof.signature)} ↗
+          </a>
+        ) : (
+          <button className="chip" style={{ minHeight: 40, justifyContent: 'center' }} disabled={sol.busy || !room} onClick={writeProof}>
+            {sol.busy ? 'รอยืนยันใน Wallet Solana...' : `บันทึกผลรอบบน Solana (${CLUSTER})`}
+          </button>
+        )}
+        {sol.error && <div role="alert" style={{ color: '#ffb4a2', fontSize: 12 }}>{sol.error}</div>}
+      </div>
       <div className="a c col" style={{ left: 480, top: 12, width: 348, height: 360, gap: 8 }}>
         <b style={{ fontSize: 20 }}>ปลาของคุณ</b>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 }}>
