@@ -99,6 +99,32 @@ function isMobileViewport(): boolean {
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
+type Eip1193Requester = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
+
+/** Make the wallet use the KUB chain: switch if it knows it, add it (4902) if it does not. No-op when already there. */
+async function ensureKubChain(provider: Eip1193Requester): Promise<void> {
+  const current = Number(await provider.request({ method: "eth_chainId" }));
+  if (current === TARGET_CHAIN_ID) return;
+  try {
+    await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: TARGET_CHAIN_HEX }] });
+  } catch (err) {
+    const code = (err as { code?: number })?.code;
+    if (code !== 4902 && code !== -32603) throw err;
+    await provider.request({
+      method: "wallet_addEthereumChain",
+      params: [
+        {
+          chainId: TARGET_CHAIN_HEX,
+          chainName: TARGET_CHAIN.name,
+          nativeCurrency: TARGET_CHAIN.nativeCurrency,
+          rpcUrls: [TARGET_RPC_URL],
+          blockExplorerUrls: [TARGET_CHAIN.blockExplorers?.default.url || "https://www.kubscan.com"],
+        },
+      ],
+    });
+  }
+}
+
 function WalletInner({ children }: { children: ReactNode }) {
   // In wagmi v3, useConnection().chainId is the wallet's REAL chainId
   const connection = useConnection();
@@ -259,6 +285,13 @@ function WalletInner({ children }: { children: ReactNode }) {
           setWcSession(null);
         }
         await connectAsync({ connector, chainId: TARGET_CHAIN_ID });
+        // connecting must land on KUB: if the wallet is on another chain (e.g. MetaMask on Ethereum), switch / add KUB now
+        try {
+          const provider = (await connector.getProvider()) as Eip1193Requester | undefined;
+          if (provider) await ensureKubChain(provider);
+        } catch {
+          // user declined the switch: the Wallet screen still offers "Switch to KUB"
+        }
         closeConnectModal();
       } catch (err) {
         const friendly = toFriendlyWeb3Error(err);
@@ -300,6 +333,12 @@ function WalletInner({ children }: { children: ReactNode }) {
           },
         });
         setWcSession(session);
+        try {
+          await ensureKubChain(session.provider as Eip1193Requester);
+          setWcSession((prev) => (prev ? { ...prev, chainId: TARGET_CHAIN_ID } : null));
+        } catch {
+          // user declined: the Wallet screen still offers "Switch to KUB"
+        }
         closeConnectModal();
       } catch (err) {
         const friendly = toFriendlyWeb3Error(err);
@@ -548,6 +587,22 @@ function WalletInner({ children }: { children: ReactNode }) {
                       {TARGET_CHAIN_ID === 96 ? "Recommended" : "Mainnet only"}
                     </span>
                   </button>
+                )}
+
+                {!hasReownId && (
+                  <div
+                    style={{
+                      padding: "10px 14px",
+                      borderRadius: 12,
+                      border: "1px dashed rgba(0, 208, 132, 0.45)",
+                      color: "#a7f3d0",
+                      fontSize: 12,
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <b>KUB Wallet (mobile / QR)</b> is off: set <code>VITE_REOWN_PROJECT_ID</code> in <code>web/.env</code> (free id from
+                    cloud.reown.com) and restart. Until then only wallets installed in this browser are listed.
+                  </div>
                 )}
 
                 {sortedConnectors.map(({ connector, meta }) => (
