@@ -4,8 +4,6 @@ import Stage from './ui/Stage'
 import Home from './ui/Home'
 import Room from './ui/Room'
 import Waiting from './ui/Waiting'
-import { Game } from './ui/Demo'
-import { guestAddress } from './ui/session'
 import Gallery from './ui/Gallery'
 
 type Screen =
@@ -54,9 +52,7 @@ export default function App() {
       )}
       {screen.name === 'waiting' && <Waiting code={screen.code} onLeave={home} onStarted={() => toCast(screen.code)} />}
       {screen.name === 'cast' && (
-        <div className="a" style={{ inset: 0, overflow: 'auto', background: '#fff', color: '#000' }}>
-          <Game code={screen.code} player={guestAddress()} />
-        </div>
+        <Placeholder title={`05-08 · เล่น (ห้อง ${screen.code})`} onBack={home} />
       )}
     </Stage>
   )

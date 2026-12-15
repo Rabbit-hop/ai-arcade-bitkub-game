@@ -8,6 +8,10 @@ import { MAX_CATCHES, MAX_PLAYERS, PUZZLE_TIME_MS, ROUND_MS } from '../../../sha
 
 export const MOCK = import.meta.env.VITE_MOCK_API === '1'
 
+// mock only: shorten the round for testing with ?round=20 (seconds) or VITE_MOCK_ROUND_MS
+const MOCK_ROUND_MS =
+  (Number(new URLSearchParams(location.search).get('round')) || 0) * 1000 || Number(import.meta.env.VITE_MOCK_ROUND_MS) || ROUND_MS
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -100,7 +104,7 @@ function getRoom(code: string): MockRoom {
 function startNow(room: MockRoom) {
   room.status = 'playing'
   room.startsAt = Date.now()
-  room.endsAt = room.startsAt + ROUND_MS
+  room.endsAt = room.startsAt + MOCK_ROUND_MS
 }
 /** Bots catch fish over time; status flips to finished when the clock runs out. */
 function tick(room: MockRoom) {
@@ -129,6 +133,15 @@ function makePuzzle(): { question: string; options: string[]; answerIndex: numbe
   while (set.size < 4) set.add(Math.max(1, answer + (rand(11) - 5) * 2 + (rand(2) ? 1 : -1)))
   const options = [...set].sort(() => Math.random() - 0.5)
   return { question: `${a} × ${b} = ?`, options: options.map(String), answerIndex: options.indexOf(answer) }
+}
+
+/** mock only: end the round now (used by the demo button) */
+export function mockEndRoom(code: string) {
+  const r = rooms.get(code.toUpperCase())
+  if (r) {
+    r.endsAt = Date.now() - 1
+    r.status = 'finished'
+  }
 }
 
 const mock = {
