@@ -1,7 +1,8 @@
 // Screen 03 · สร้าง/เข้าห้อง (design: L03_Room.dc.html)
 import { useState } from 'react'
 import { createRoom, joinRoom } from '../lib/api'
-import { guestAddress, playerName } from './session'
+import { playerName } from './session'
+import { shortAddr } from '../game/fish'
 import { sfx } from '../game/audio'
 import RoomScene from './scenes/RoomScene'
 
@@ -10,11 +11,13 @@ const clean = (v: string) => v.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').sli
 
 interface Props {
   initialCode?: string
+  address: string | null
+  onNeedWallet: () => void
   onBack: () => void
   onEnter: (code: string, solo: boolean) => void
 }
 
-export default function Room({ initialCode = '', onBack, onEnter }: Props) {
+export default function Room({ initialCode = '', address, onNeedWallet, onBack, onEnter }: Props) {
   const [players, setPlayers] = useState(2)
   const [code, setCode] = useState(clean(initialCode))
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
@@ -22,11 +25,12 @@ export default function Room({ initialCode = '', onBack, onEnter }: Props) {
 
   async function create() {
     sfx.click()
+    if (!address) return onNeedWallet()
     setBusy('create')
     setErr(null)
     try {
       const solo = players === 1
-      const { code } = await createRoom({ player: guestAddress(), name: playerName(), solo })
+      const { code } = await createRoom({ player: address!, name: playerName(), solo })
       onEnter(code, solo)
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'สร้างห้องไม่ได้')
@@ -36,10 +40,11 @@ export default function Room({ initialCode = '', onBack, onEnter }: Props) {
 
   async function join() {
     sfx.click()
+    if (!address) return onNeedWallet()
     setBusy('join')
     setErr(null)
     try {
-      await joinRoom({ code, player: guestAddress(), name: playerName() })
+      await joinRoom({ code, player: address!, name: playerName() })
       onEnter(code, false)
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'เข้าห้องไม่ได้')
@@ -53,7 +58,7 @@ export default function Room({ initialCode = '', onBack, onEnter }: Props) {
       <div className="a row" style={{ left: 16, top: 10, right: 16, justifyContent: 'space-between' }}>
         <button className="chip" style={{ minHeight: 44 }} onClick={onBack}>◀ กลับ</button>
         <h1 className="h">ห้องเล่น</h1>
-        <span className="chip" style={{ cursor: 'default' }}>ต่อ Wallet ✕ ยังไม่ต่อ</span>
+        <button className="chip" style={{ minHeight: 44 }} onClick={onNeedWallet}>{address ? `Wallet ✓ ${shortAddr(address)}` : 'ต่อ Wallet ✕ ยังไม่ต่อ'}</button>
       </div>
 
       <div className="a c col" style={{ left: 16, top: 66, width: 400, height: 252, gap: 10 }}>

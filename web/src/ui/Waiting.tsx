@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { startRoom } from '../lib/api'
 import { useRoom } from '../game/useRoom'
 import { MAX_PLAYERS } from '../../../shared/api-types'
-import { guestAddress } from './session'
 import { sfx } from '../game/audio'
 import RoomScene from './scenes/RoomScene'
 
@@ -11,13 +10,14 @@ const COLORS = ['#4aa3a2', '#c7a6e8', '#f2c14e', '#e0694f']
 
 interface Props {
   code: string
+  address: string
   onLeave: () => void
   onStarted: () => void
 }
 
-export default function Waiting({ code, onLeave, onStarted }: Props) {
+export default function Waiting({ code, address, onLeave, onStarted }: Props) {
   const { room, error } = useRoom(code)
-  const me = guestAddress()
+  const me = address
   const [starting, setStarting] = useState(false)
   const [startErr, setStartErr] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)

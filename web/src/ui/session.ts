@@ -1,17 +1,15 @@
-// B owns this file. Who is "player" before a wallet is connected.
-// Design rule: no wallet needed to play; connect only when claiming fish.
-// A guest id is a random lower-case 0x address kept in localStorage.
-const KEY = 'kubcast.guest'
+// B owns this file. Small bits of per-browser state.
 const NAME = 'kubcast.name'
+const LAST = 'kubcast.lastRoom'
 
-export function guestAddress(): string {
-  let v = localStorage.getItem(KEY)
-  if (!v) {
-    const b = crypto.getRandomValues(new Uint8Array(20))
-    v = '0x' + [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
-    localStorage.setItem(KEY, v)
-  }
-  return v
-}
 export const playerName = () => localStorage.getItem(NAME) ?? 'ผู้เล่น'
 export const setPlayerName = (n: string) => localStorage.setItem(NAME, n.slice(0, 12))
+
+export interface Mate { address: string; name: string }
+/** players of the last finished room, so the transfer screen can offer them as friends */
+export function saveLastRoom(code: string, players: Mate[]) {
+  try { sessionStorage.setItem(LAST, JSON.stringify({ code, players })) } catch { /* private mode */ }
+}
+export function loadLastRoom(): { code: string; players: Mate[] } | null {
+  try { return JSON.parse(sessionStorage.getItem(LAST) ?? 'null') } catch { return null }
+}
