@@ -1,6 +1,14 @@
 // web/api/ticket.ts
+// Issues at most ONE claimable ticket per (roomCode, player) — prevents double-claim:
+// 1. Ticket record TTL outlives ROOM_TTL_SECONDS so expired cache never allows a free re-mint.
+// 2. While cached ticket is valid (now <= expiry), always returns the SAME ticket/nonce.
+// 3. During the 15s post-expiry block.timestamp skew window, refuses reissue (409).
+// 4. Strictly after expiry + 15s, verifies FishCatch.nonceUsed(oldNonce) on-chain:
+//    - true  -> marks claimed=true for full room lifetime and rejects (409)
+//    - error -> fails closed (503) so RPC hiccups can never mint a duplicate nonce
+//    - false -> safe to reissue a fresh ticket (player doesn't lose fish if prior tx timed out)
 import type { TicketReq, TicketRes } from "../../shared/api-types.ts";
-import { MAX_CATCHES, TICKET_TTL_SECONDS } from "./_lib/constants.ts";
+import { MAX_CATCHES, ROOM_TTL_SECONDS } from "./_lib/constants.ts";
 import {
   type ApiRequest,
   type ApiResponse,
@@ -14,10 +22,15 @@ import {
 import { loadRoom, syncRoomStatus } from "./_lib/room.ts";
 import { getStore } from "./_lib/store.ts";
 import {
+  checkNonceUsedOnChain,
+  EXPIRY_SKEW_SECONDS,
   getTicketSigningConfig,
   signCatchTicket,
   type StoredTicket,
 } from "./_lib/ticket.ts";
+
+// Keep ticket records strictly longer than rooms (6h + 1h) so a player can never wait out ticket TTL.
+const TICKET_RECORD_TTL_SECONDS = ROOM_TTL_SECONDS + 3600;
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!handlePreflightAndMethod(req, res, "POST")) return;
@@ -69,25 +82,62 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const nowSeconds = Math.floor(now / 1000);
 
     const cached = await store.get<StoredTicket>(ticketKey);
-    if (
-      cached &&
-      cached.expiry > nowSeconds + 30 &&
-      cached.chainId === cfg.chainId &&
-      cached.contractAddress.toLowerCase() === cfg.contractAddress.toLowerCase()
-    ) {
-      const out: TicketRes = {
-        count: cached.count,
-        nonce: cached.nonce,
-        expiry: cached.expiry,
-        sig: cached.sig,
-      };
-      sendJson(res, 200, out);
-      return;
+    if (cached) {
+      if (cached.claimed) {
+        sendError(res, 409, "คุณรับปลาของรอบนี้ไปแล้ว");
+        return;
+      }
+
+      const sameContract =
+        cached.chainId === cfg.chainId &&
+        cached.contractAddress.toLowerCase() === cfg.contractAddress.toLowerCase();
+
+      // Still valid on-chain (block.timestamp <= expiry): ALWAYS return the exact same ticket.
+      if (sameContract && nowSeconds <= cached.expiry) {
+        const out: TicketRes = {
+          count: cached.count,
+          nonce: cached.nonce,
+          expiry: cached.expiry,
+          sig: cached.sig,
+        };
+        sendJson(res, 200, out);
+        return;
+      }
+
+      // Guard against block.timestamp skew right after expiry so two nonces can never overlap.
+      if (sameContract && nowSeconds <= cached.expiry + EXPIRY_SKEW_SECONDS) {
+        sendError(res, 409, "ตั๋วเดิมเพิ่งหมดอายุ กรุณารอสักครู่ (15 วินาที) แล้วลองขอใหม่อีกครั้ง");
+        return;
+      }
+
+      // Strictly expired (or contract changed): verify on-chain whether the old nonce was already claimed.
+      let alreadyUsedOnChain: boolean;
+      try {
+        alreadyUsedOnChain = await checkNonceUsedOnChain({
+          chainId: cached.chainId,
+          contractAddress: cached.contractAddress,
+          nonce: cached.nonce,
+        });
+      } catch (rpcErr) {
+        console.error("[/api/ticket] nonceUsed check failed:", rpcErr);
+        sendError(res, 503, "ไม่สามารถตรวจสอบสถานะตั๋วบนเชนได้ชั่วคราว กรุณาลองใหม่");
+        return;
+      }
+
+      if (alreadyUsedOnChain) {
+        await store.set(
+          ticketKey,
+          { ...cached, claimed: true },
+          TICKET_RECORD_TTL_SECONDS
+        );
+        sendError(res, 409, "คุณรับปลาของรอบนี้ไปแล้ว");
+        return;
+      }
     }
 
     const count = Math.min(member.catches, MAX_CATCHES);
     const created = await signCatchTicket({ player, count, nowSeconds });
-    await store.set(ticketKey, created, TICKET_TTL_SECONDS + 300);
+    await store.set(ticketKey, created, TICKET_RECORD_TTL_SECONDS);
 
     const out: TicketRes = {
       count: created.count,

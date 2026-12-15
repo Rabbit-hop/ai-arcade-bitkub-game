@@ -12,14 +12,14 @@
   - `GET /api/room/state?code=ABCD` (เรียงตาม catches desc, lastCatchAt asc, auto-finish เมื่อ `now > endsAt`)
   - `POST /api/puzzle/new` (ไม่ส่ง `answerIndex`, ไม่ซ้ำข้อล่าสุดของผู้เล่น, HMAC-SHA256 token)
   - `POST /api/puzzle/answer` (single-use ผ่าน `setNx`, เผื่อเวลาเครือข่าย 1,500 ms, cap ที่ `MAX_CATCHES=10`)
-  - `POST /api/ticket` (ออกได้เมื่อ `finished` และ `catches >= 1`, idempotent คืนใบเดิมถ้ายังไม่หมดอายุ, เซ็นด้วย ethers v6 ตรงสูตร `FishCatch.sol`)
+  - `POST /api/ticket` (ออกได้เมื่อ `finished` และ `catches >= 1`, กันรับปลาซ้ำครบ 3 ชั้นตามรีวิวจาก A: เก็บ record นานกว่า `ROOM_TTL` (7 ชม.), คืนใบเดิมตลอดช่วง `now <= expiry` + ปฏิเสธช่วง skew `expiry..expiry+15s`, หลังหมดอายุจริงจะเรียก `FishCatch.nonceUsed(nonce)` บนเชนก่อนออกใบใหม่ ถ้าใช้แล้วจำ `claimed: true` และคืน `409`, ถ้า RPC ขัดข้อง fail-closed คืน `503`, และบน production/Vercel บังคับตั้ง `CHAIN_ID` + `FISHCATCH_ADDRESS` ชัดเจนไม่ใช้ fallback เงียบๆ)
 - `web/dev-server.ts` (`npm --prefix web run api`, พอร์ตเริ่มต้น `3001`): รัน handler ชุดเดียวกับ Vercel, เปิด CORS และโหลด `.env` อัตโนมัติ
-- ทดสอบ E2E ผ่าน live HTTP + ตรวจ ECDSA signature recovery ตรงกับ `TICKET_SIGNER_ADDRESS` (`0x563E9bfABFf20Bc08a845226c9fFAdb7D0A99f3C`) แล้ว
+- ทดสอบ E2E ผ่าน live HTTP + ตรวจ ECDSA signature recovery ตรงกับ `TICKET_SIGNER_ADDRESS` (`0x563E9bfABFf20Bc08a845226c9fFAdb7D0A99f3C`) + ทดสอบเคสกัน double-claim ครบ 6 เคส + ยิง `checkNonceUsedOnChain` หา `FishCatch` จริงบน KUB Testnet (`0x558239e2ec4a454e2f8113194BB53F130920c4Ae`) ผ่านแล้ว
 
 ### สิ่งที่ยังไม่ได้ทดสอบ (ต้องทดสอบต่อ)
 - Backend `redis` REST บน Vercel/Upstash จริง (ยังทดสอบเฉพาะ `memory` store ในเครื่อง)
 - การ deploy จริงบน Vercel Serverless Functions (`web/api/**/*.ts`)
-- การส่งตั๋วที่เซ็นแล้วไปเรียก `FishCatch.claim()` บน KUB Testnet / Mainnet จริง (รอ A deploy contract และอัปเดต `shared/addresses.json`)
+- ทดสอบ full flow `claim` → รอ ≥ 2 บล็อก → `reveal` → `Inventory` → `transferFrom` ด้วย MetaMask บน KUB Testnet จริง (และ KUB Wallet จริงบน Mainnet)
 
 ### หมายเหตุสำหรับ B (ฝั่งหน้าเว็บ)
 - รันเซิร์ฟเวอร์ API ในเครื่องด้วย `cd web && npm run api` (ฟังที่ `http://localhost:3001`)
