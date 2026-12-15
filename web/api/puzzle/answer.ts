@@ -22,7 +22,7 @@ import {
   getPuzzleById,
   verifyPuzzleToken,
 } from "../_lib/puzzle.ts";
-import { loadRoom, saveRoom } from "../_lib/room.ts";
+import { loadRoom, saveRoom, withRoomLock } from "../_lib/room.ts";
 import { getStore } from "../_lib/store.ts";
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
@@ -82,44 +82,42 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
 
-    const room = await loadRoom(roomCode);
-    if (!room) {
-      sendError(res, 404, "ไม่พบห้องนี้");
-      return;
-    }
+    const result = await withRoomLock(roomCode, async () => {
+      const room = await loadRoom(roomCode);
+      if (!room) {
+        sendError(res, 404, "ไม่พบห้องนี้");
+        return null;
+      }
 
-    const member = room.players.find((p) => p.address === player);
-    if (!member) {
-      sendError(res, 403, "ผู้เล่นไม่ได้อยู่ในห้องนี้");
-      return;
-    }
+      const member = room.players.find((p) => p.address === player);
+      if (!member) {
+        sendError(res, 403, "ผู้เล่นไม่ได้อยู่ในห้องนี้");
+        return null;
+      }
 
-    const now = Date.now();
-    const correct = choice === answerIndex;
-    const inTime = now >= payload.iat && now - payload.iat <= PUZZLE_TIME_MS + PUZZLE_GRACE_MS;
+      const now = Date.now();
+      const correct = choice === answerIndex;
+      const inTime = now >= payload.iat && now - payload.iat <= PUZZLE_TIME_MS + PUZZLE_GRACE_MS;
 
-    // Allow 1500ms network grace at round end, provided ticket hasn't been issued yet
-    const alreadyTicketed = (await store.get(`ticket:${roomCode}:${player}`)) !== null;
-    const roomPlayable =
-      !alreadyTicketed &&
-      room.startsAt !== undefined &&
-      room.endsAt !== undefined &&
-      now <= room.endsAt + PUZZLE_GRACE_MS;
+      // Allow 1500ms network grace at round end, provided ticket hasn't been issued yet
+      const alreadyTicketed = (await store.get(`ticket:${roomCode}:${player}`)) !== null;
+      const roomPlayable =
+        !alreadyTicketed &&
+        room.startsAt !== undefined &&
+        room.endsAt !== undefined &&
+        now <= room.endsAt + PUZZLE_GRACE_MS;
 
-    const caught = correct && inTime && roomPlayable && member.catches < MAX_CATCHES;
+      const caught = correct && inTime && roomPlayable && member.catches < MAX_CATCHES;
 
-    if (caught) {
-      member.catches += 1;
-      member.lastCatchAt = now;
-      await saveRoom(room);
-    }
-
-    const out: AnswerRes = {
-      correct,
-      inTime,
-      caught,
-      catches: member.catches,
-    };
+      if (caught) {
+        member.catches += 1;
+        member.lastCatchAt = now;
+        await saveRoom(room);
+      }
+      return { correct, inTime, caught, catches: member.catches };
+    });
+    if (!result) return;
+    const out: AnswerRes = result;
     sendJson(res, 200, out);
   } catch (err) {
     console.error("[/api/puzzle/answer]", err);

@@ -133,6 +133,8 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
   return (
     <>
       <div className={`a${phase === 'puzzle' && pct < 0.3 ? ' tense' : ''}`} style={{ left: 0, top: 0, width: 844, height: 390 }}>
+        {/* the design's dock picture; the *Scene components below only draw the characters, rod and bobber on top of it */}
+        <img className="a" alt="" src="/scene.png" style={{ left: 0, top: 0, width: 844, height: 390, imageRendering: 'pixelated' }} />
         {phase === 'casting' ? <CastScene /> : inPuzzle ? <PuzzleScene /> : <CaughtScene />}
         {phase !== 'caught' && phase !== 'bucketFull' && <Ripples tense={phase === 'puzzle' || phase === 'resolving'} />}
       </div>

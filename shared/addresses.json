@@ -6,12 +6,16 @@
     "deployBlock": 37437884,
     "ticketSigner": "0x7A1b786b8E82F2A1526A4B1f66D0B2804bcf9c64",
     "deployTx": "0xbddf7f687ffdd199a8d70c847c0e2f08593de224edea0b69538f957a4f2aaf8d",
-    "setSignerTx": "0x8f287e8f4ca1ff19c27fe81984fac2fcf107c204b05d00e687283ce32c1a9420"
+    "setSignerTx": "0x8f287e8f4ca1ff19c27fe81984fac2fcf107c204b05d00e687283ce32c1a9420",
+    "FishShop": null,
+    "USDT": null
   },
   "mainnet": {
     "chainId": 96,
     "FishCatch": null,
     "deployBlock": null,
-    "ticketSigner": null
+    "ticketSigner": null,
+    "FishShop": null,
+    "USDT": "0x21CdC3706B8C7B1836Df0E533Dd884069521350B"
   }
 }

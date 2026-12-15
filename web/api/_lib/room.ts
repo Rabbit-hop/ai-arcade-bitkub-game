@@ -43,11 +43,33 @@ export async function saveRoom(room: StoredRoom): Promise<void> {
   await store.set(roomKey(room.code), room, ROOM_TTL_SECONDS);
 }
 
-/** Auto-transitions playing -> finished once now > endsAt. */
+/** Runs fn while holding a short per-room lock, so concurrent read-modify-write cycles can't overwrite each other's catches. */
+export async function withRoomLock<T>(code: string, fn: () => Promise<T>): Promise<T> {
+  const store = getStore();
+  const key = `lock:${roomKey(code)}`;
+  let got = false;
+  for (let i = 0; i < 40 && !got; i++) {
+    got = await store.setNx(key, "1", 5);
+    if (!got) await new Promise((r) => setTimeout(r, 50));
+  }
+  try {
+    return await fn();
+  } finally {
+    if (got) await store.del(key);
+  }
+}
+
+/** Auto-transitions playing -> finished once now > endsAt. Re-reads the room under the lock so it never saves stale catches. */
 export async function syncRoomStatus(room: StoredRoom, now = Date.now()): Promise<StoredRoom> {
   if (room.status === "playing" && room.endsAt !== undefined && now > room.endsAt) {
-    room.status = "finished";
-    await saveRoom(room);
+    return withRoomLock(room.code, async () => {
+      const fresh = (await loadRoom(room.code)) ?? room;
+      if (fresh.status === "playing") {
+        fresh.status = "finished";
+        await saveRoom(fresh);
+      }
+      return fresh;
+    });
   }
   return room;
 }

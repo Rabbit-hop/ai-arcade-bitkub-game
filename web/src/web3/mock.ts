@@ -6,6 +6,7 @@ import type {
   ClaimInput,
   FishApi,
   FishItem,
+  ShopApi,
   WalletApi,
 } from "../../../shared/web3-interface";
 
@@ -239,3 +240,24 @@ export function useMockWallet(): WalletApi {
     switchChain: mockWalletApi.switchChain,
   };
 }
+
+// ---- mock USDT bait shop (localStorage) ----
+const BAIT_KEY = "kub-cast.mock.bait.v1";
+const MOCK_PRICE = 100_000n; // 0.1 USDT
+export const mockShopApi: ShopApi = {
+  available: true,
+  async info(address) {
+    const bait = Number(safeStorageGet(typeof localStorage === "undefined" ? undefined : localStorage, BAIT_KEY + address) ?? 0);
+    return { priceUnits: MOCK_PRICE.toString(), usdtBalanceUnits: "5000000", bait };
+  },
+  async buyBait(qty, onStep) {
+    onStep?.("approving");
+    await new Promise((r) => setTimeout(r, 500));
+    onStep?.("buying");
+    await new Promise((r) => setTimeout(r, 500));
+    const addr = safeStorageGet(typeof sessionStorage === "undefined" ? undefined : sessionStorage, SESSION_ADDR_KEY) ?? "";
+    const cur = Number(safeStorageGet(localStorage, BAIT_KEY + addr) ?? 0);
+    try { localStorage.setItem(BAIT_KEY + addr, String(cur + qty)); } catch { /* private mode */ }
+    return "0x" + "ab".repeat(32);
+  },
+};

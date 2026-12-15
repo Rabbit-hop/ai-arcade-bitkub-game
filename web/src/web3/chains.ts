@@ -97,3 +97,21 @@ export function explorerAddressUrl(address: string): string {
       : "https://testnet.kubscan.com";
   return `${base}/address/${address}`;
 }
+
+/** FishShop (USDT bait shop) address, from env or shared/addresses.json. null until deployed. */
+export function getFishShopAddress(): `0x${string}` | null {
+  const fromEnv = (import.meta.env.VITE_FISHSHOP_ADDRESS || "").trim();
+  if (ETH_ADDR_RE.test(fromEnv)) return fromEnv as `0x${string}`;
+  const net = (addressesJson as unknown as Record<string, Record<string, unknown>>)[TARGET_CHAIN_ID === 96 ? "mainnet" : "testnet"];
+  const v = typeof net?.FishShop === "string" ? net.FishShop.trim() : "";
+  return ETH_ADDR_RE.test(v) ? (v as `0x${string}`) : null;
+}
+
+/** USDT token address (real USDT on mainnet; a MockUSDT on testnet). */
+export function getUsdtAddress(): `0x${string}` | null {
+  const fromEnv = (import.meta.env.VITE_USDT_ADDRESS || "").trim();
+  if (ETH_ADDR_RE.test(fromEnv)) return fromEnv as `0x${string}`;
+  const net = (addressesJson as unknown as Record<string, Record<string, unknown>>)[TARGET_CHAIN_ID === 96 ? "mainnet" : "testnet"];
+  const v = typeof net?.USDT === "string" ? net.USDT.trim() : "";
+  return ETH_ADDR_RE.test(v) ? (v as `0x${string}`) : null;
+}

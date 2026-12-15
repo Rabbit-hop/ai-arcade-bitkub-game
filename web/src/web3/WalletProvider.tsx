@@ -5,6 +5,8 @@
 // 3) Desktop EIP-6963 extensions (MetaMask, OKX, Rabby, etc.) via wagmi v3
 //
 // Exposes WalletApi & FishApi matching shared/web3-interface.ts via useWeb3() / useWalletApi() / useFishApi().
+import { createOnChainShopApi } from "./shop";
+import type { ShopApi } from "../../../shared/web3-interface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -53,6 +55,7 @@ import {
 export interface Web3ContextValue {
   wallet: WalletApi;
   fish: FishApi;
+  shop: ShopApi;
   chainId: number | null;
   lastTx: FishTxMeta;
   walletError: string | null;
@@ -337,6 +340,8 @@ function WalletInner({ children }: { children: ReactNode }) {
     [getActiveSigner]
   );
 
+  const shop = useMemo<ShopApi>(() => createOnChainShopApi({ getSigner: getActiveSigner }), [getActiveSigner]);
+
   const wallet = useMemo<WalletApi>(
     () => ({
       address,
@@ -363,6 +368,7 @@ function WalletInner({ children }: { children: ReactNode }) {
     () => ({
       wallet,
       fish,
+      shop,
       chainId: activeChainId,
       lastTx,
       walletError,
@@ -370,7 +376,7 @@ function WalletInner({ children }: { children: ReactNode }) {
       openConnectModal,
       closeConnectModal,
     }),
-    [wallet, fish, activeChainId, lastTx, walletError, openConnectModal, closeConnectModal]
+    [wallet, fish, shop, activeChainId, lastTx, walletError, openConnectModal, closeConnectModal]
   );
 
   return (

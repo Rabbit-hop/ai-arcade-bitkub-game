@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node ../tools/compile-check.js . && node --test test/FishCatch.test.js",
+    "test": "node ../tools/compile-check.js . && node --test test/FishCatch.test.js test/FishShop.test.js",
     "compile": "node ../tools/compile-check.js .",
     "deploy": "node --env-file=.env scripts/deploy.js"
   },

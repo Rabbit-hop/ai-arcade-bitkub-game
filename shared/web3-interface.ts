@@ -34,3 +34,12 @@ export interface FishApi {
 }
 
 export const TIER_NAMES = ["Sardine", "Mackerel", "Tuna", "Swordfish", "Cyber Leviathan"] as const;
+
+/** USDT in-game utility: pay USDT for golden bait (FishShop.sol). Price is in USDT base units (6 decimals). */
+export interface ShopApi {
+  /** false when FishShop / USDT addresses are not configured for this chain */
+  available: boolean;
+  info(address: string): Promise<{ priceUnits: string; usdtBalanceUnits: string; bait: number }>;
+  /** approve USDT (resetting a non-zero allowance to 0 first) then buyBait(). Returns the buy tx hash. */
+  buyBait(qty: number, onStep?: (step: "approving" | "buying") => void): Promise<string>;
+}
