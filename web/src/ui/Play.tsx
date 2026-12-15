@@ -20,7 +20,6 @@ const REASON: Record<EscapeReason, { head: string; sub: string }> = {
   network: { head: 'Network error', sub: 'Answer not sent. Cast again.' },
 }
 
-const demo = MOCK && new URLSearchParams(location.search).has('demo') // demo shortcut only with ?demo=1
 const finePointer = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
 
 interface Props {
@@ -224,7 +223,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
           <div className="row" style={{ width: '100%' }}>
             {phase === 'caught' && <button className="b" style={{ flex: 1, minHeight: 52 }} onClick={() => loop.cast()}>Keep fishing</button>}
             {phase === 'bucketFull' && <div className="b m" style={{ flex: 1, minHeight: 48, cursor: 'default' }}>Round ends in {room?.endsAt ? fmtClock(left) : ''}</div>}
-            {demo && <button className="b m" style={{ flex: 1, minHeight: 48, fontSize: 15 }} onClick={() => mockEndRoom(code)}>(Demo) End round</button>}
+            {MOCK && <button className="b m" style={{ flex: 1, minHeight: 48, fontSize: 15 }} onClick={() => mockEndRoom(code)}>End game</button>}
           </div>
         </div>
       )}
@@ -245,6 +244,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
         <>
           <button className="a chip" style={{ left: 12, bottom: 14, minHeight: 44 }} onClick={onLeave}>◀ Exit</button>
           <div className="a chip" style={{ left: 100, bottom: 14, minHeight: 44, cursor: 'default' }}>Room {code}</div>
+          {MOCK && <button className="a chip" style={{ right: 120, bottom: 14, minHeight: 44, background: '#e0694f', color: '#3a2216', borderColor: '#3a2216' }} onClick={() => mockEndRoom(code)}>End game</button>}
           <button className="a chip" aria-pressed={muted} style={{ right: 12, bottom: 14, minHeight: 44 }} onClick={() => { setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
           {finePointer && canCast && <div className="a chip" style={{ left: 200, bottom: 14, minHeight: 44, cursor: 'default' }}>Space = cast · 1–4 = answer</div>}
         </>
