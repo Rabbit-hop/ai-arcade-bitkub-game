@@ -3,7 +3,7 @@
 // Do not change a field without telling both people. All times are ms since epoch (UTC).
 // All errors: HTTP 4xx/5xx with JSON body { error: string }.
 
-export type PuzzleKind = "math" | "riddle";
+export type PuzzleKind = "math" | "riddle" | "sequence" | "count" | "memory";
 
 /** POST /api/puzzle/new */
 export interface NewPuzzleReq {
@@ -16,6 +16,9 @@ export interface NewPuzzleRes {
   question: string; // Thai text
   options: string[]; // exactly 4 choices; the correct answer index is NEVER sent
   timeLimitMs: number; // 10000 by default
+  /** optional (memory puzzles): show `items` for `showMs`, then hide them and show the question.
+   *  The clock still runs from the moment the puzzle appears. */
+  reveal?: { items: string[]; showMs: number };
 }
 
 /** POST /api/puzzle/answer */

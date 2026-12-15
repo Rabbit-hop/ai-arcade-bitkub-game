@@ -111,8 +111,12 @@ export function verifyPuzzleToken(token: string): PuzzleTokenPayload | null {
   }
 }
 
-export function pickRandomPuzzle(recentIds: string[]): ServerPuzzle {
-  const all = getAllPuzzles();
+/** pid prefix for puzzles generated on the fly (answer stored in the store, not in puzzles.json) */
+export const GENERATED_PREFIX = "g:";
+export const generatedAnswerKey = (jti: string) => `gans:${jti}`;
+
+export function pickRandomPuzzle(recentIds: string[], kind?: PuzzleKind): ServerPuzzle {
+  const all = getAllPuzzles().filter((p) => !kind || p.kind === kind);
   const recentSet = new Set(recentIds);
   const candidates = all.filter((p) => !recentSet.has(p.id));
   const pool = candidates.length > 0 ? candidates : all;

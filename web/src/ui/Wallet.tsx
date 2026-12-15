@@ -10,7 +10,7 @@ import type { Game } from './useGame'
 import Backdrop from './Backdrop'
 
 const KUB_WALLETS = [
-  { name: 'KUB Wallet', note: 'Recommended · open in the app or scan the QR', color: '#8fcf6a', hot: true },
+  { name: 'KUB Wallet', note: 'Recommended · app or QR', color: '#8fcf6a', hot: true },
   { name: 'MetaMask', note: 'Detected automatically if installed', color: '#f2c14e' },
   { name: 'OKX Wallet', note: 'Detected automatically if installed', color: '#5fb4d9' },
   { name: 'Rabby', note: 'Detected automatically if installed', color: '#c7a6e8' },
@@ -82,6 +82,7 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
               <>
                 <div className="t">Desktop: pick a wallet installed in your browser (detected automatically)</div>
                 <div className="t">Phone: open the KUB Wallet app and scan the QR (WalletConnect v2), or open the app directly</div>
+                <div className="t">Your wallet only pops up when you claim or transfer fish.</div>
                 {game.walletError && <div role="alert" style={{ color: '#a3261d', fontSize: 14 }}>{game.walletError}</div>}
               </>
             )}
@@ -92,7 +93,6 @@ export default function Wallet({ game, onBack, onDone }: { game: Game; onBack: (
             {chip(!!address && chainOk, `2 Switch to KUB ${address && chainOk ? '✓' : ''}`)}
             {chip(!!address && chainOk, '3 Ready')}
           </div>
-          <div className="a tm" style={{ left: 16, bottom: 14, width: 410 }}>Your wallet only pops up when you claim or transfer fish</div>
           <div className="a" style={{ left: 446, right: 16, bottom: 14 }}>
             {!address ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); game.connect() }}>Connect KUB</button>
               : !chainOk ? <button className="b" style={{ width: '100%' }} onClick={() => { sfx.click(); void game.switchChain() }}>Switch to KUB</button>

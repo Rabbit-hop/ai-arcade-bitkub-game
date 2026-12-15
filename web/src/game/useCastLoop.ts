@@ -122,9 +122,12 @@ export function useCastLoop({ code, player, playing, finished, serverCatches }: 
 
   const choose = useCallback(
     (choice: number) => {
-      if (phase === 'puzzle') void resolve(choice)
+      if (phase !== 'puzzle') return
+      // memory puzzles: answers are locked while the items are still on screen
+      if (puzzle?.reveal && performance.now() - shownAt < puzzle.reveal.showMs) return
+      void resolve(choice)
     },
-    [phase, resolve],
+    [phase, resolve, puzzle, shownAt],
   )
 
   // time ran out locally -> send an invalid answer so the server closes the token (it answers "not caught")

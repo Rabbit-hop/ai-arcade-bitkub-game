@@ -1,7 +1,8 @@
 // web/api/puzzle/new.ts
 import crypto from "node:crypto";
 import type { NewPuzzleReq, NewPuzzleRes } from "../../../shared/api-types.ts";
-import { PUZZLE_TIME_MS, ROOM_TTL_SECONDS } from "../_lib/constants.ts";
+import { genRandom } from "../../../shared/puzzle-gen.ts";
+import { PUZZLE_TIME_MS, ROOM_TTL_SECONDS, USED_PUZZLE_TTL_SECONDS } from "../_lib/constants.ts";
 import {
   type ApiRequest,
   type ApiResponse,
@@ -12,7 +13,12 @@ import {
   sendError,
   sendJson,
 } from "../_lib/http.ts";
-import { createPuzzleToken, pickRandomPuzzle } from "../_lib/puzzle.ts";
+import {
+  GENERATED_PREFIX,
+  createPuzzleToken,
+  generatedAnswerKey,
+  pickRandomPuzzle,
+} from "../_lib/puzzle.ts";
 import { loadRoom, syncRoomStatus } from "../_lib/room.ts";
 import { getStore } from "../_lib/store.ts";
 
@@ -60,26 +66,42 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const store = getStore();
     const seenKey = `seen:${roomCode}:${player}`;
     const recentIds = (await store.get<string[]>(seenKey)) || [];
-    const puzzle = pickRandomPuzzle(recentIds);
+    const jti = crypto.randomBytes(6).toString("hex");
 
-    const updatedRecent = [...recentIds.slice(-(RECENT_HISTORY_LIMIT - 1)), puzzle.id];
-    await store.set(seenKey, updatedRecent, ROOM_TTL_SECONDS);
+    // ~25% riddles from the fixed bank (no repeats per player); the rest are generated fresh.
+    let pid: string;
+    let kind: NewPuzzleRes["kind"];
+    let question: string;
+    let options: string[];
+    let reveal: NewPuzzleRes["reveal"];
+    if (crypto.randomInt(0, 100) < 25) {
+      const puzzle = pickRandomPuzzle(recentIds, "riddle");
+      pid = puzzle.id;
+      kind = puzzle.kind;
+      question = puzzle.question;
+      options = [...puzzle.options];
+      await store.set(seenKey, [...recentIds.slice(-(RECENT_HISTORY_LIMIT - 1)), puzzle.id], ROOM_TTL_SECONDS);
+    } else {
+      const g = genRandom((n) => crypto.randomInt(0, n));
+      pid = `${GENERATED_PREFIX}${g.kind}`;
+      kind = g.kind;
+      question = g.question;
+      options = [...g.options];
+      reveal = g.reveal;
+      // the answer lives only on the server, keyed by this ticket's jti
+      await store.set(generatedAnswerKey(jti), g.answerIndex, USED_PUZZLE_TTL_SECONDS);
+    }
 
-    const token = createPuzzleToken({
-      pid: puzzle.id,
-      player,
-      roomCode,
-      iat: now,
-      jti: crypto.randomBytes(6).toString("hex"),
-    });
+    const token = createPuzzleToken({ pid, player, roomCode, iat: now, jti });
 
     // NEVER send answerIndex to client!
     const out: NewPuzzleRes = {
       token,
-      kind: puzzle.kind,
-      question: puzzle.question,
-      options: [...puzzle.options],
+      kind,
+      question,
+      options,
       timeLimitMs: PUZZLE_TIME_MS,
+      ...(reveal ? { reveal } : {}),
     };
     sendJson(res, 200, out);
   } catch (err) {

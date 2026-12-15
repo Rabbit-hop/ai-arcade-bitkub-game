@@ -7,8 +7,8 @@ Mock mode: `VITE_MOCK_API=1 pnpm dev` (`?round=20` for a 20 s round). Real: `pnp
 
 ## Solana bonus (+250)
 - `web/src/solana/index.ts`: connect Phantom / Solflare (window provider), then write a Memo transaction (`KUBCAST|room|fish|rank|kub=<KUB address>|t`) on Solana (default devnet, `VITE_SOLANA_CLUSTER`).
-- UI: Wallet screen has a Solana card; Round-end screen has "บันทึกผลรอบบน Solana". The explorer link is the "Solana proof" for the submission form.
-- Mock mode fakes the signature (labelled "จำลอง"); only a real Phantom/Solflare run produces a real proof.
+- UI: Wallet screen has a Solana card; Round-end screen has "Record round on Solana". The explorer link is the "Solana proof" for the submission form.
+- Mock mode fakes the signature (labelled "(mock)"); only a real Phantom/Solflare run produces a real proof.
 - NOT tested with a real Phantom/Solflare or real devnet SOL.
 
 ## Tested

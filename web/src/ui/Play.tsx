@@ -88,7 +88,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
   useEffect(() => {
     if (playing && !startedRef.current) {
       startedRef.current = true
-      setBanner({ text: 'เริ่ม!', color: '#8fcf6a' })
+      setBanner({ text: 'Go!', color: '#8fcf6a' })
       sfx.go()
       const t = setTimeout(() => setBanner(null), 1300)
       return () => clearTimeout(t)
@@ -128,6 +128,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
   const canCast = phase === 'caught' || phase === 'escaped'
   const pct = puzzle ? Math.max(0, 1 - (barNow - loop.puzzleShownAt) / puzzle.timeLimitMs) : 0
   const secs = Math.max(0, Math.ceil(pct * (puzzle?.timeLimitMs ?? 0) / 1000))
+  const memorizing = !!puzzle?.reveal && phase === 'puzzle' && barNow - loop.puzzleShownAt < puzzle.reveal.showMs
 
   return (
     <>
@@ -188,12 +189,19 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
             <div style={{ height: 18, border: '3px solid #3a2216', background: '#f4dcb4' }}>
               <div style={{ width: `${pct * 100}%`, height: '100%', background: pct < 0.35 ? '#e0694f' : '#8fcf6a' }} />
             </div>
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontSize: puzzle.question.length > 14 ? 26 : 48, fontWeight: 600 }}>{puzzle.question}</div>
+            {memorizing ? (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <div style={{ fontSize: 40, letterSpacing: 6 }}>{puzzle.reveal!.items.join(' ')}</div>
+                <b style={{ fontSize: 20, fontFamily: "'Noto Sans Thai',sans-serif" }}>จำลำดับให้ดี!</b>
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'pre-line', fontSize: puzzle.question.length > 14 ? 26 : 48, fontWeight: 700, fontFamily: "'Noto Sans Thai',sans-serif" }}>{puzzle.question}</div>
+            )}
             <div className="t">The server checks your answer. No skipping.</div>
           </div>
           <div className="a" style={{ left: 410, top: 66, width: 394, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 14 }}>
             {puzzle.options.map((o, i) => (
-              <button key={i} className={`b ${picked === i ? '' : 'm'}`} disabled={phase !== 'puzzle'} style={{ position: 'relative', minHeight: 76, fontSize: o.length > 6 ? 20 : 30, filter: phase !== 'puzzle' && picked !== i ? 'brightness(.8)' : undefined }} onClick={() => loop.choose(i)}>
+              <button key={i} className={`b ${picked === i ? '' : 'm'}`} disabled={phase !== 'puzzle' || memorizing} style={{ position: 'relative', minHeight: 76, fontSize: o.length > 6 ? 20 : 30, fontWeight: 700, fontFamily: "'Noto Sans Thai',sans-serif", filter: (phase !== 'puzzle' && picked !== i) || memorizing ? 'brightness(.8)' : undefined, visibility: memorizing ? 'hidden' : undefined }} onClick={() => loop.choose(i)}>
                 {finePointer && <span className="tag" style={{ position: 'absolute', left: 6, top: 6, fontSize: 12 }}>{i + 1}</span>}{o}
               </button>
             ))}
@@ -235,7 +243,7 @@ export default function Play({ code, address, onFinished, onLeave }: Props) {
         <>
           <button className="a chip" style={{ left: 12, bottom: 14, minHeight: 44 }} onClick={onLeave}>◀ Exit</button>
           <div className="a chip" style={{ left: 100, bottom: 14, minHeight: 44, cursor: 'default' }}>Room {code}</div>
-          <button className="a chip" aria-pressed={muted} style={{ right: 12, bottom: 14, minHeight: 44 }} onClick={() => { setMuted(!muted); setMutedState(!muted); sfx.click() }}>เสียง {muted ? 'ปิด ✕' : 'เปิด ✓'}</button>
+          <button className="a chip" aria-pressed={muted} style={{ right: 12, bottom: 14, minHeight: 44 }} onClick={() => { setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
           {finePointer && canCast && <div className="a chip" style={{ left: 200, bottom: 14, minHeight: 44, cursor: 'default' }}>Space = cast · 1–4 = answer</div>}
         </>
       )}

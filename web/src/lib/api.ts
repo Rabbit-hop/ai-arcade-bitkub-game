@@ -5,6 +5,7 @@ import type {
   NewPuzzleRes, RoomPlayer, RoomState, StartRoomReq, TicketReq, TicketRes,
 } from '../../../shared/api-types'
 import { MAX_CATCHES, MAX_PLAYERS, PUZZLE_TIME_MS, ROUND_MS } from '../../../shared/api-types'
+import { genRandom } from '../../../shared/puzzle-gen'
 
 export const MOCK = import.meta.env.VITE_MOCK_API === '1'
 
@@ -125,15 +126,6 @@ function tick(room: MockRoom) {
   room.players.sort((a, b) => b.catches - a.catches || (a.lastCatchAt ?? Infinity) - (b.lastCatchAt ?? Infinity))
 }
 
-function makePuzzle(): { question: string; options: string[]; answerIndex: number } {
-  const a = 2 + rand(12)
-  const b = 2 + rand(12)
-  const answer = a * b
-  const set = new Set<number>([answer])
-  while (set.size < 4) set.add(Math.max(1, answer + (rand(11) - 5) * 2 + (rand(2) ? 1 : -1)))
-  const options = [...set].sort(() => Math.random() - 0.5)
-  return { question: `${a} × ${b} = ?`, options: options.map(String), answerIndex: options.indexOf(answer) }
-}
 
 /** mock only: end the round now (used by the demo button) */
 export function mockEndRoom(code: string) {
@@ -190,10 +182,10 @@ const mock = {
     const room = getRoom(req.roomCode)
     tick(room)
     if (room.status !== 'playing') fail('This round is over')
-    const p = makePuzzle()
+    const p = genRandom(rand)
     const token = crypto.randomUUID()
     puzzles.set(token, { answerIndex: p.answerIndex, issuedAt: Date.now(), roomCode: req.roomCode, player: req.player })
-    return { token, kind: 'math', question: p.question, options: p.options, timeLimitMs: PUZZLE_TIME_MS }
+    return { token, kind: p.kind, question: p.question, options: [...p.options], timeLimitMs: PUZZLE_TIME_MS, ...(p.reveal ? { reveal: p.reveal } : {}) }
   },
   async answerPuzzle(req: AnswerReq): Promise<AnswerRes> {
     await delay()

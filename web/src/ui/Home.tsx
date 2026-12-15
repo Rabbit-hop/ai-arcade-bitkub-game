@@ -76,7 +76,7 @@ export default function Home({ onSolo, onRoom, onWallet, onCollection, autoSolo,
         </div>
       </div>
       {address && <button className="a chip" style={{ right: 16, top: 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { sfx.click(); onCollection() }}>My fish</button>}
-      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address ? 118 : 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>เสียง {muted ? 'ปิด ✕' : 'เปิด ✓'}</button>
+      <button className="a chip" aria-pressed={muted} style={{ right: 16, top: address ? 118 : 66, minHeight: 44, padding: '4px 14px' }} onClick={() => { unlockAudio(); setMuted(!muted); setMutedState(!muted); sfx.click() }}>Sound {muted ? 'off ✕' : 'on ✓'}</button>
       <button className="a chip" style={{ right: 16, top: 14, minHeight: 44, padding: '4px 14px' }} onClick={() => onWallet()}>
         {address ? shortAddr(address) : 'Connect Wallet'}
       </button>

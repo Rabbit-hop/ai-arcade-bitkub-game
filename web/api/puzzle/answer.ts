@@ -16,7 +16,12 @@ import {
   sendError,
   sendJson,
 } from "../_lib/http.ts";
-import { getPuzzleById, verifyPuzzleToken } from "../_lib/puzzle.ts";
+import {
+  GENERATED_PREFIX,
+  generatedAnswerKey,
+  getPuzzleById,
+  verifyPuzzleToken,
+} from "../_lib/puzzle.ts";
 import { loadRoom, saveRoom } from "../_lib/room.ts";
 import { getStore } from "../_lib/store.ts";
 
@@ -66,8 +71,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
 
-    const puzzle = getPuzzleById(payload.pid);
-    if (!puzzle) {
+    let answerIndex: number | undefined;
+    if (payload.pid.startsWith(GENERATED_PREFIX)) {
+      answerIndex = (await store.get<number>(generatedAnswerKey(payload.jti))) ?? undefined;
+    } else {
+      answerIndex = getPuzzleById(payload.pid)?.answerIndex;
+    }
+    if (answerIndex === undefined) {
       sendError(res, 400, "ไม่พบข้อมูลโจทย์");
       return;
     }
@@ -85,7 +95,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     const now = Date.now();
-    const correct = choice === puzzle.answerIndex;
+    const correct = choice === answerIndex;
     const inTime = now >= payload.iat && now - payload.iat <= PUZZLE_TIME_MS + PUZZLE_GRACE_MS;
 
     // Allow 1500ms network grace at round end, provided ticket hasn't been issued yet
